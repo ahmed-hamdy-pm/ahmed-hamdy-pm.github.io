@@ -1,0 +1,50 @@
+key,value
+reportDate,2026-12-16
+dashboardTitle,RETAIL SHOPS & DARK HUBS EXPANSION
+dashboardSubtitle,Executive Portfolio Follow-Up & 2027 Rollout Roadmap
+todayWeekIndex,5
+slaConfig.retailSlaDays,75
+slaConfig.retailFitoutDays,45
+slaConfig.hubSlaDays,60
+slaConfig.hubFitoutDays,30
+slaConfig.atRiskBufferDays,7
+slaConfig.onTrackDesc,Within post-DOR execution window
+slaConfig.atRiskDesc,1 to 7 days behind stage gate benchmark
+slaConfig.delayedDesc,> 7 days behind gate or Days till S.O.S. < 0
+dorCriteria.0.title,Scouting Completion
+dorCriteria.0.desc,"Site location vetted, commercial feasibility validated, and lease terms agreed."
+dorCriteria.1.title,Signed Contract (Both Sides)
+dorCriteria.1.desc,"Lease agreement legally reviewed, approved, and fully executed by landlord & company."
+dorCriteria.2.title,Signed Off FACT Sheet
+dorCriteria.2.desc,"Technical, MEP, area, and commercial parameters documented and signed off."
+dorCriteria.3.title,Contracting Checklist Completed
+dorCriteria.3.desc,"All legal, licensing, and handover prerequisites verified prior to T0 kick-off."
+timeplans.retailTotalBadge,~5 to 5.5 Months Total
+timeplans.hubTotalBadge,~4 Months Total
+timeplans.retailPhases.0.title,Scouting & Contracting
+timeplans.retailPhases.0.duration,~2.5 Months
+timeplans.retailPhases.0.desc,"Site hunt, commercial negotiation, FACT Sheet sign-off, Contracting Checklist & Lease Execution (T0)."
+timeplans.retailPhases.1.title,"Legal, Permits & Finance"
+timeplans.retailPhases.1.duration,~3 Weeks
+timeplans.retailPhases.1.desc,"Real estate registration (1 wk), Board sign-off & commercial registration (1 wk), tax card (1 wk) & finishing permit (10 days)."
+timeplans.retailPhases.2.title,Consultant Design & 3D Approvals
+timeplans.retailPhases.2.duration,~1 Month
+timeplans.retailPhases.2.desc,"Architectural layout, 3D concept design, review gates, and final BOQ approval."
+timeplans.retailPhases.3.title,Construction & Fit-Out
+timeplans.retailPhases.3.duration,~45 Days
+timeplans.retailPhases.3.desc,"Mobilization, civil/MEP build, equipment/IT/CCTV installation (last 10 days) & snag list closure (5 days)."
+timeplans.retailPhases.4.title,Opening & Operations (S.O.S.)
+timeplans.retailPhases.4.duration,Launch
+timeplans.retailPhases.4.desc,"Team announcement, ERP registration, operational readiness handover & Start of Sales."
+timeplans.hubPhases.0.title,Scouting & Contracting
+timeplans.hubPhases.0.duration,~2.5 Months
+timeplans.hubPhases.0.desc,"Dark Hub site sourcing, lease negotiation, FACT Sheet & Contracting Checklist completion up to T0 Contract Sign-off."
+timeplans.hubPhases.1.title,"Layout, BOQ & Permits (Parallel)"
+timeplans.hubPhases.1.duration,~2 Weeks
+timeplans.hubPhases.1.desc,"Cost center opening (~2 days), rapid layout & priced BOQ approval, plus finishing permit legal chain (~10 days)."
+timeplans.hubPhases.2.title,Finishing & Hub Fit-Out
+timeplans.hubPhases.2.duration,~30 Days
+timeplans.hubPhases.2.desc,"Rack & cold-zone fit-out, equipment/IT/CCTV installation (last 7 days) & snag list closure (3 days)."
+timeplans.hubPhases.3.title,Legal Chain & Start of Sales (S.O.S.)
+timeplans.hubPhases.3.duration,~3 Weeks
+timeplans.hubPhases.3.desc,"Parallel commercial/tax registration (~3 wks), team & ERP onboarding, operational handover & Start of Sales."

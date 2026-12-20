@@ -1,0 +1,20 @@
+id,name,format,status,scoutStart,scoutEnd,execStart,execEnd,sosWeek,sosDateLabel,budgetWeek,budgetLabel
+RM_1,Marghany,Retail Shop,Operating,,,0,0,8,1st Jan,8,1st Jan Budget
+RM_2,Kafr El Sheikh,Retail Shop,Delayed,,,0,4,4,7th Dec,8,1st Jan Budget
+RM_3,Grand West,Retail Shop,In Progress,,,1,7,8,1st Jan,8,1st Jan
+RM_4,Total El Hosary,Retail Shop,Delayed,0,5,2,7,8,1st Jan,8,1st Jan
+RM_5,Seoudi - Tagamoa,Retail Shop,Delayed,0,3,2,7,8,1st Jan,8,1st Jan
+RM_6,Mokattam,Retail Shop,In Progress,,,0,11,12,1st Feb,12,1st Feb
+RM_7,New 7,Retail Shop,Planned,0,7,8,11,12,1st Feb,12,1st Feb
+RM_8,Badr,Retail Shop,Planned,0,5,4,15,16,1st March,16,1st March Budget
+RM_9,New 9,Retail Shop,Planned,0,5,4,15,16,1st March,16,1st March Budget
+RM_10,Mansoura (Marakez),Retail Shop,Planned,0,7,8,19,20,1st April,20,1st April Budget
+RM_11,New 11,Retail Shop,Planned,0,7,8,19,20,1st April,20,1st April Budget
+RM_12,New 12,Retail Shop,Planned,2,11,12,23,24,1st May,24,1st May Budget
+RM_13,New 13,Retail Shop,Planned,2,11,12,23,24,1st May,24,1st May Budget
+RM_14,New 14,Retail Shop,Planned,6,15,16,27,28,1st June,28,1st June Budget
+RM_15,New 15,Retail Shop,Planned,6,15,16,27,28,1st June,28,1st June Budget
+RM_HUB_1,Hadayk October,Dark Hub,Operating,,,0,3,4,2nd Dec,4,S.O.S. 2nd Dec
+RM_HUB_2,Banha,Dark Hub,Planned,6,15,16,19,20,1st April,20,1st April Budget
+RM_HUB_3,Obour,Dark Hub,Planned,6,15,16,19,20,1st April,20,1st April Budget
+RM_HUB_4,Madinaty,Dark Hub,Planned,6,15,16,19,20,1st April,20,1st April Budget
