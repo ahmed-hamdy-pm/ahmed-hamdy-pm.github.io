@@ -94,6 +94,33 @@
       opacity: 1;
     }
 
+    /* Live document status pill */
+    .live-dot {
+      position: relative;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #059669;
+      flex: none;
+    }
+    .live-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #059669;
+      animation: liveDotPulse 2s ease-out infinite;
+    }
+    @keyframes liveDotPulse {
+      0% { transform: scale(1); opacity: 0.55; }
+      70% { transform: scale(2.6); opacity: 0; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot::after { animation: none; opacity: 0; }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
@@ -148,13 +175,11 @@
 
         <!-- Right: Mode Switcher & Export Controls -->
         <div class="flex flex-wrap items-center gap-2.5 no-print">
-          <!-- Live Cloud Link Button -->
-          <button onclick="openShareLinkModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors flex items-center gap-1.5 shadow-2xs">
-            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"></path>
-            </svg>
-            Live Link
-          </button>
+          <!-- Live document status indicator (replaces the old Live Link button) -->
+          <span class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-2 shadow-2xs" role="status" aria-label="Live document">
+            <span class="live-dot" aria-hidden="true"></span>
+            Live document
+          </span>
 
           <!-- Segmented Mode Toggle (Hidden in Read-Only Executive Exports) -->
           <div id="modeToggleContainer" class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="Dashboard Mode">
