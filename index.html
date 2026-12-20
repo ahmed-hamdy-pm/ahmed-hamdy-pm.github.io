@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
   <meta charset="UTF-8">
-  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
   <title>RETAIL SHOPS &amp; DARK HUBS EXPANSION — EXECUTIVE PORTFOLIO DASHBOARD</title>
   <!-- =====================================================================
        >>>  DATA SOURCE CONFIG  —  THE ONLY THING TO EDIT IN THIS FILE  <<<
@@ -78,6 +78,32 @@
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    /* "Live document" indicator: pulsing dot, pure CSS */
+    .live-doc-dot {
+      position: relative;
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #059669;
+    }
+    .live-doc-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(5, 150, 105, 0.6);
+      animation: live-doc-pulse 2s ease-out infinite;
+    }
+    @keyframes live-doc-pulse {
+      0%   { transform: scale(0.55); opacity: 0.85; }
+      70%  { transform: scale(1.4);  opacity: 0; }
+      100% { transform: scale(1.4);  opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .live-doc-dot::after { animation: none; opacity: 0.35; }
+    }
+
     /* Interactive Gantt Bar & Handles */
     .gantt-bar-draggable {
       user-select: none;
@@ -92,33 +118,6 @@
     .gantt-bar-draggable:hover .gantt-resize-handle,
     .gantt-bar-active .gantt-resize-handle {
       opacity: 1;
-    }
-
-    /* Live document status pill */
-    .live-dot {
-      position: relative;
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: #059669;
-      flex: none;
-    }
-    .live-dot::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background: #059669;
-      animation: liveDotPulse 2s ease-out infinite;
-    }
-    @keyframes liveDotPulse {
-      0% { transform: scale(1); opacity: 0.55; }
-      70% { transform: scale(2.6); opacity: 0; }
-      100% { transform: scale(2.6); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .live-dot::after { animation: none; opacity: 0; }
     }
 
     @media print {
@@ -175,10 +174,10 @@
 
         <!-- Right: Mode Switcher & Export Controls -->
         <div class="flex flex-wrap items-center gap-2.5 no-print">
-          <!-- Live document status indicator (replaces the old Live Link button) -->
-          <span class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-2 shadow-2xs" role="status" aria-label="Live document">
-            <span class="live-dot" aria-hidden="true"></span>
-            Live document
+          <!-- Live document indicator (the page reads the Google Sheet, so it is always current) -->
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200" title="This page always shows the latest data from the Google Sheet">
+            <span class="live-doc-dot" aria-hidden="true"></span>
+            <span>Live document</span>
           </span>
 
           <!-- Segmented Mode Toggle (Hidden in Read-Only Executive Exports) -->
@@ -949,6 +948,13 @@
     // =========================================================================
     // No baked-in report date: it comes from the Sheet "settings" tab.
     const BASELINE_REPORT_DATE = "";
+
+    // Day counting (Days Rem., S.O.S. runway) always runs off the real current date
+    // at the moment the page loads, never off the sheet's report date.
+    const LOAD_DATE_ISO = (() => {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    })();
     const DEFAULT_DASHBOARD_TITLE = "RETAIL SHOPS & DARK HUBS EXPANSION";
     const DEFAULT_DASHBOARD_SUBTITLE = "Executive Portfolio Follow-Up & 2027 Rollout Roadmap";
     const DEFAULT_TODAY_WEEK_INDEX = 5; // Dec 2026 - W2
@@ -1249,13 +1255,12 @@
     }
 
     function calculateSiteSLA(site) {
-      // Recalculate daysTillSos if targetSos and reportDate exist (unless Operating)
+      // Recalculate daysTillSos from the real current date (unless the site is already operating)
       let daysTillSos = site.daysTillSos;
       if (site.actualSos || site.currentStage === "Completed") {
         daysTillSos = 0;
-      } else if (site.targetSos && state.reportDate) {
-        const diff = computeDaysBetween(state.reportDate, site.targetSos);
-        // Days remaining is always computed from the report date in the data, never a frozen snapshot
+      } else if (site.targetSos && LOAD_DATE_ISO) {
+        const diff = computeDaysBetween(LOAD_DATE_ISO, site.targetSos);
         if (diff !== null) daysTillSos = diff;
       }
 
