@@ -10,7 +10,9 @@
        Paste the three "Publish to web" CSV links from the Google Sheet below.
        One link per tab:
 
-         sites     ->  the "Sites" tab      (one row per active site)
+         sites     ->  the "Sites" tab      (one row per branch: the six
+                       active sites, then the 2027 plan, told apart by the
+                       "scope" column)
          roadmap   ->  the "Roadmap" tab    (one row per roadmap site)
          settings  ->  the "Settings" tab   (key,value rows: report date,
                        titles, SLA config, DOR criteria, timeplans)
@@ -640,7 +642,7 @@
                 <h2 class="text-base font-bold text-[#0F172A]">2027 Expansion Plan — Pipeline &amp; Recently Opened</h2>
                 <span id="pipelineCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">10 branches</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">The rest of the 2027 plan: branches in scouting, not yet started, and Marghany (operating since Oct 2026). Only the six active sites above have a DOR package, a signed contract and documents.</p>
+              <p class="text-xs text-slate-500 mt-1">The rest of the 2027 plan: branches in scouting, not yet started, and any already open. Only the six active sites above have a DOR package, a signed contract and documents.</p>
             </div>
             <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
               <span id="pipelineShowingCount" class="font-semibold text-slate-700">Showing 10 of 10</span>
@@ -792,7 +794,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
       <h3 class="text-base font-extrabold text-[#0F172A]">Reset Default Data?</h3>
       <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-        This will discard any local edits, roadmap bar adjustments, or imported files and restore the original December 13, 2026 executive baseline.
+        This reloads the page from the Google Sheet, so it throws away any unsaved edits on this screen. The Sheet itself is not touched.
       </p>
       <div class="mt-5 flex items-center justify-end gap-2.5">
         <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
@@ -1092,71 +1094,13 @@
     const INITIAL_ROADMAP_SITES = [];
 
     // =========================================================================
-    // 1b. 2027 EXPANSION PLAN (from his planning file, embedded in this page)
-    //     Source: retail-update-pipeline.xlsx (15 branches).
-    //     Target S.O.S. dates are the ones he confirmed on 21 Dec 2026: the file
-    //     is written day/month/year but Excel stored several cells month-first,
-    //     so the raw cells read wrong. These are the confirmed dates.
-    //     Branches 2-6 already exist as active sites in the Sheet and are NOT
-    //     repeated here; Marghany and New 7..New 15 are the rest of the plan.
+    // 1b. NOTHING ABOUT A BRANCH IS BAKED INTO THIS PAGE ANY MORE.
+    //     All 20 branches - the six active sites and the fourteen in the 2027
+    //     plan - are rows on the Sheet's "Sites" tab, split by the "scope"
+    //     column (active / pipeline). Contract and fact-sheet links, the
+    //     planning-file status and notes are columns there too, so the Sheet
+    //     is the one place he edits.
     // =========================================================================
-    const PIPELINE_BRANCHES = [
-      { id: 101, planNo: 1, name: "Marghany", format: "Retail Shop", currentStage: "Completed",
-        planStatus: "Operating", flag: "Operating since Oct 2026", targetSos: "2027-01-01",
-        contractSignOff: "", owner: "", scoutingDue: "",
-        notes: "Opened Oct 2026 (its S.O.S. was Oct 2026, ahead of this 01 Jan 2027 target).",
-        contractUrl: "", factSheetUrl: "" },
-      { id: 102, planNo: 7, name: "New 7", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "At Risk", flag: "Can't be met", targetSos: "2027-02-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting should have been completed by 01 Nov 2026 to meet the targeted S.O.S.",
-        notes: "2.5–3 months after contract sign-off.", contractUrl: "", factSheetUrl: "" },
-      { id: 103, planNo: 8, name: "Badr", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "At Risk", flag: "At Risk", targetSos: "2027-03-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting should have been completed by 01 Dec 2026 to meet the targeted S.O.S.",
-        notes: "2.5–3 months after contract sign-off.", contractUrl: "", factSheetUrl: "" },
-      { id: 104, planNo: 9, name: "New 9", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "At Risk", flag: "At Risk", targetSos: "2027-03-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting should have been completed by 01 Dec 2026 to meet the targeted S.O.S.",
-        notes: "2.5–3 months after contract sign-off.", contractUrl: "", factSheetUrl: "" },
-      { id: 105, planNo: 10, name: "Mansoura (Marakez)", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "On Track", flag: "On plan", targetSos: "2027-04-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting must be completed by 01 Jan 2027 to meet the targeted S.O.S.",
-        notes: "2.5–3 months after contract sign-off.", contractUrl: "", factSheetUrl: "" },
-      { id: 106, planNo: 11, name: "New 11", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "On Track", flag: "On plan", targetSos: "2027-04-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting must be completed by 01 Jan 2027 to meet the targeted S.O.S.",
-        notes: "2.5–3 months after contract sign-off.", contractUrl: "", factSheetUrl: "" },
-      { id: 107, planNo: 12, name: "New 12", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "On Track", flag: "On plan", targetSos: "2027-05-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting must be completed about 2.5–3 months before the targeted S.O.S.",
-        notes: "", contractUrl: "", factSheetUrl: "" },
-      { id: 108, planNo: 13, name: "New 13", format: "Retail Shop", currentStage: "Scouting",
-        planStatus: "On Track", flag: "On plan", targetSos: "2027-05-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting must be completed about 2.5–3 months before the targeted S.O.S.",
-        notes: "", contractUrl: "", factSheetUrl: "" },
-      { id: 109, planNo: 14, name: "New 14", format: "Retail Shop", currentStage: "Not Yet Started",
-        planStatus: "Not Started", flag: "Not started", targetSos: "2027-06-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting should start 15 Jan 2027.",
-        notes: "", contractUrl: "", factSheetUrl: "" },
-      { id: 110, planNo: 15, name: "New 15", format: "Retail Shop", currentStage: "Not Yet Started",
-        planStatus: "Not Started", flag: "Not started", targetSos: "2027-06-01",
-        contractSignOff: "", owner: "", scoutingDue: "Scouting should start 15 Jan 2027.",
-        notes: "", contractUrl: "", factSheetUrl: "" }
-    ];
-
-    // Planning-file detail for the six active branches (same file). Contract
-    // sign-off is shown only where the file's date is unambiguous.
-    const PLANNING_FILE_DETAIL = {
-      "Kafr El Sheikh":     { contractSignOff: "2026-10-20", fileStatus: "Completed (S.O.S. Dec 2026)", notes: "" },
-      "Grand West (Cleopatra)": { contractSignOff: "2026-11-11", fileStatus: "On track / finishing work", notes: "" },
-      "Total El Hosary":    { contractSignOff: "2026-10-12", fileStatus: "Finishing work started 17 Dec 2026",
-                              notes: "Delayed: pending Engineering timeline to try to mitigate the targeted date. Contract sign-off delayed." },
-      "Seoudi - Tagamoa":   { contractSignOff: "2026-11-29", fileStatus: "Consultant 3D",
-                              notes: "3D expected mid next week; the Seoudi team asked for the 3D to allow execution. Contract sign-off delayed, pending Engineering timeline to mitigate the targeted date." },
-      "Mokattam":           { contractSignOff: "", fileStatus: "Consultant 3D and layouts",
-                              notes: "Finishing permit requires layout and elevations. (Contract sign-off date in the planning file is ambiguous and is not shown.)" },
-      "Hadayk October":     { contractSignOff: "", fileStatus: "Operating", notes: "" }
-    };
 
     const DOC_URL_FIELDS = ["contractUrl", "contractLink", "factSheetUrl", "factSheetLink"];
 
@@ -1241,6 +1185,9 @@
       if (Array.isArray(payload.sites) && payload.sites.length > 0) {
         state.sites = JSON.parse(JSON.stringify(payload.sites));
       }
+      if (Array.isArray(payload.pipeline)) {
+        state.pipeline = JSON.parse(JSON.stringify(payload.pipeline));
+      }
       if (Array.isArray(payload.roadmapSites) && payload.roadmapSites.length > 0) {
         state.roadmapSites = JSON.parse(JSON.stringify(payload.roadmapSites));
       }
@@ -1266,7 +1213,7 @@
 
       // Load baseline defaults into memory
       state.sites = JSON.parse(JSON.stringify(INITIAL_ACTIVE_SITES));
-      state.pipeline = JSON.parse(JSON.stringify(PIPELINE_BRANCHES));
+      state.pipeline = [];
       state.roadmapSites = JSON.parse(JSON.stringify(INITIAL_ROADMAP_SITES));
       state.dorCriteria = JSON.parse(JSON.stringify(INITIAL_DOR_CRITERIA));
       state.slaConfig = { ...INITIAL_SLA_CONFIG };
@@ -1467,16 +1414,15 @@
       return state.sites.map(site => {
         const sla = calculateSiteSLA(site);
         const dorVarianceDays = computeDaysBetween(site.dorPlanned, site.dorActual);
-        const detail = PLANNING_FILE_DETAIL[site.name] || {};
         return {
           ...site,
           portfolioType: "active",
           computedStatus: sla.status,
           computedDaysTillSos: sla.daysTillSos,
           dorVarianceDays,
-          planContractSignOff: detail.contractSignOff || "",
-          planningNotes: detail.notes || "",
-          fileStatus: detail.fileStatus || "",
+          planContractSignOff: site.contractSignOff || "",
+          planningNotes: site.notes || "",
+          fileStatus: site.fileStatus || "",
           contractUrl: safeDocUrl(site.contractUrl || site.contractLink),
           factSheetUrl: safeDocUrl(site.factSheetUrl || site.factSheetLink)
         };
@@ -1489,11 +1435,13 @@
       return state.pipeline
         .filter(p => !activeNames[normBranchName(p.name)])
         .map(p => {
-          const days = p.planStatus === "Operating" ? 0 : computeDaysBetween(LOAD_DATE_ISO, p.targetSos);
+          const planStatus = p.overallStatus || "";
+          const days = planStatus === "Operating" ? 0 : computeDaysBetween(LOAD_DATE_ISO, p.targetSos);
           return {
             ...p,
+            planStatus: planStatus,
             portfolioType: "pipeline",
-            computedStatus: p.planStatus,
+            computedStatus: planStatus,
             computedDaysTillSos: days,
             contractUrl: safeDocUrl(p.contractUrl),
             factSheetUrl: safeDocUrl(p.factSheetUrl)
@@ -4028,20 +3976,10 @@
     }
 
     function confirmResetSnapshot() {
-      state.sites = JSON.parse(JSON.stringify(INITIAL_ACTIVE_SITES));
-      state.pipeline = JSON.parse(JSON.stringify(PIPELINE_BRANCHES));
-      state.roadmapSites = JSON.parse(JSON.stringify(INITIAL_ROADMAP_SITES));
-      state.dorCriteria = JSON.parse(JSON.stringify(INITIAL_DOR_CRITERIA));
-      state.slaConfig = { ...INITIAL_SLA_CONFIG };
-      state.timeplans = JSON.parse(JSON.stringify(INITIAL_TIMEPLANS));
-      state.reportDate = BASELINE_REPORT_DATE;
-      state.dashboardTitle = DEFAULT_DASHBOARD_TITLE;
-      state.dashboardSubtitle = DEFAULT_DASHBOARD_SUBTITLE;
-      state.todayWeekIndex = DEFAULT_TODAY_WEEK_INDEX;
-      saveState();
+      // Nothing is stored in this page any more: a reload re-reads the Sheet,
+      // which is where the data actually lives.
       closeResetModal();
-      renderAll();
-      showToast("Restored & synced original Dec 13, 2026 baseline data");
+      window.location.reload();
     }
 
     // =========================================================================
@@ -4215,7 +4153,13 @@
          needs the raw URL in its own columns. Any of these header names works;
          when none is present (or the cell is not an http(s) URL) no button shows. */
       ["contractUrl", "str"], ["contractLink", "str"],
-      ["factSheetUrl", "str"], ["factSheetLink", "str"]
+      ["factSheetUrl", "str"], ["factSheetLink", "str"],
+      /* Which table the row belongs to: "active" (the six DOR-cleared sites)
+         or "pipeline" (the 2027 plan). An empty cell counts as active. */
+      ["scope", "str"],
+      /* Planning-file detail as columns, so no branch data lives in this file. */
+      ["contractSignOff", "date"], ["flag", "str"], ["scoutingDue", "str"],
+      ["notes", "str"], ["fileStatus", "str"]
     ];
 
     var ROADMAP_FIELDS = [
@@ -4257,7 +4201,10 @@
     }
 
     function buildState(sitesText, roadmapText, settingsText) {
-      var sites = toRecords(parseCSV(sitesText)).map(function (r) { return mapRow(r, SITE_FIELDS); });
+      var allBranches = toRecords(parseCSV(sitesText)).map(function (r) { return mapRow(r, SITE_FIELDS); });
+      var isPipelineRow = function (b) { return str(b.scope).toLowerCase() === "pipeline"; };
+      var sites = allBranches.filter(function (b) { return !isPipelineRow(b); });
+      var pipeline = allBranches.filter(isPipelineRow);
       var roadmap = toRecords(parseCSV(roadmapText)).map(function (r) { return mapRow(r, ROADMAP_FIELDS); });
 
       var settings = {};
@@ -4275,6 +4222,7 @@
         todayWeekIndex: num(settings.todayWeekIndex, 0),
         readOnlyMode: true,
         sites: sites,
+        pipeline: pipeline,
         roadmapSites: roadmap,
         dorCriteria: settings.dorCriteria || [],
         slaConfig: settings.slaConfig || {},
