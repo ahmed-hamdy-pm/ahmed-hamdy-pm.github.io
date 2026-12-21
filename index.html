@@ -1510,7 +1510,7 @@
       if (f.format !== "All" && s.format !== f.format) return false;
       if (f.status !== "All" && s.computedStatus !== f.status) return false;
       if (f.stage !== "All") {
-        const st = String(s.currentStage || "").toLowerCase();
+        const st = String(effectiveStage(s)).toLowerCase();
         const fSt = String(f.stage).toLowerCase();
         if (fSt === "scouting" && !(st.includes("scout") || st.includes("dor"))) return false;
         if (fSt === "not yet started" && !st.includes("not yet")) return false;
@@ -1906,8 +1906,15 @@
       `).join("");
     }
 
+    // A branch that is trading is "Completed / Operating" whatever its sheet
+    // stage cell still says, so the chart counts the same three the KPI card does.
+    function effectiveStage(s) {
+      return s.computedStatus === "Operating" ? "Completed / Operating" : (s.currentStage || "");
+    }
+
     function stageGroupIndex(s) {
       const st = String(s.currentStage || "").toLowerCase();
+      if (s.computedStatus === "Operating") return 4;
       if (st.includes("not yet")) return 0;
       if (st.includes("scout") || st.includes("dor")) return 1;
       if (st.includes("design") || st.includes("3d")) return 2;
@@ -2070,7 +2077,7 @@
                   }"></div>
                 `).join("")}
               </div>
-              <div class="text-[11px] font-bold text-slate-700">${s.currentStage}</div>
+              <div class="text-[11px] font-bold text-slate-700">${effectiveStage(s)}</div>
             </div>`;
 
         const artifactPill = (ok, fieldKey, code, title) => isEdit
@@ -2205,7 +2212,7 @@
             <td class="py-3.5 px-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${s.format === 'Dark Hub' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${escHtml(s.format)}</span>
             </td>
-            <td class="py-3.5 px-3 whitespace-nowrap text-slate-700 font-semibold">${escHtml(s.currentStage)}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap text-slate-700 font-semibold">${escHtml(effectiveStage(s))}</td>
             <td class="py-3.5 px-3 whitespace-nowrap">
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${flagCls(s)}">${escHtml(s.flag)}</span>
             </td>
@@ -3522,7 +3529,7 @@
           <div class="grid grid-cols-3 gap-3">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <div class="text-[10px] font-bold uppercase text-slate-400">Current Stage</div>
-              <div class="text-xs font-extrabold text-[#0F172A] mt-1">${site.currentStage}</div>
+              <div class="text-xs font-extrabold text-[#0F172A] mt-1">${effectiveStage(site)}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <div class="text-[10px] font-bold uppercase text-slate-400">Target S.O.S.</div>
