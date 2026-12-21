@@ -158,16 +158,15 @@
               </h1>
               <span id="reportingDateBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                As of Dec 13, 2026
+                Data updated: —
               </span>
               <span id="cloudSyncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
                 Connecting Live Sync...
               </span>
-              <span id="dataUpdatedLine" class="text-[11px] text-slate-500 font-medium">Data updated: —</span>
             </div>
             <p id="dashboardSubtitleEl" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-              Executive Portfolio Follow-Up &amp; 2027 Rollout Roadmap | As of Dec 13, 2026
+              Executive Portfolio Follow-Up &amp; 2027 Rollout Roadmap
             </p>
           </div>
         </div>
@@ -3447,12 +3446,12 @@
       if (subEl) {
         subEl.innerHTML = isEdit
           ? `<input type="text" value="${state.dashboardSubtitle.replace(/"/g, '&quot;')}" onchange="updateHeaderMeta('dashboardSubtitle', this.value)" class="mt-1 px-2.5 py-0.5 rounded-lg border border-blue-300 bg-blue-50/40 text-xs font-medium text-slate-700 w-full sm:w-[460px]" />`
-          : `${state.dashboardSubtitle} | As of ${formatDisplayDate(state.reportDate)}`;
+          : state.dashboardSubtitle;
       }
 
       document.getElementById("reportingDateBadge").innerHTML = `
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Data as of: ${formatDisplayDate(state.reportDate)}
+        Data updated: ${formatDisplayDate(state.reportDate)}
       `;
 
       const enrichedSites = getEnrichedSites();
@@ -3687,22 +3686,12 @@
       return fetchCSV(localUrl).then(function (t) { return { text: t, source: "bundled", url: localUrl }; });
     }
 
-    function setUpdatedLine() {
-      var line = document.getElementById("dataUpdatedLine");
-      if (!line) return;
-      var shown = window.__BAKED_STATE__ ? window.__BAKED_STATE__.reportDate : "";
-      try { if (state && state.reportDate) shown = state.reportDate; } catch (e) { /* keep the payload value */ }
-      var pretty = typeof window.formatDisplayDate === "function" ? window.formatDisplayDate(shown) : (shown || "—");
-      line.textContent = "Data updated: " + pretty;
-    }
-
     function boot() {
       Promise.all([loadTab("sites"), loadTab("roadmap"), loadTab("settings")])
         .then(function (res) {
           window.__BAKED_STATE__ = buildState(res[0].text, res[1].text, res[2].text);
           window.__DATA_SOURCES__ = { sites: res[0].source, roadmap: res[1].source, settings: res[2].source };
           if (typeof window.__bootDashboard === "function") window.__bootDashboard();
-          setUpdatedLine();
         })
         .catch(function (err) {
           console.error("[data] dashboard data could not be loaded:", err);
