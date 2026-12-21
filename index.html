@@ -39,6 +39,46 @@
       }
     };
   </script>
+
+  <!-- =====================================================================
+       BUILD STAMP  —  bump this number and version.json together on every
+       deploy. Format: YYYYMMDDHHMM. It is only used to notice that the copy
+       in the browser is older than the copy on the server.
+       ===================================================================== -->
+  <script>
+    window.DASHBOARD_BUILD = 202612211205;
+  </script>
+  <script>
+    /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
+       browser can paint the previous version first. This checks a tiny marker
+       file and reloads the page once when the live build is newer.
+
+       Rules it keeps: it runs after the page has started painting, so it never
+       delays the first paint; it reloads at most once per build (the guard is
+       remembered for the tab); and if the marker cannot be read - offline, a
+       404, an old browser - it does nothing at all. */
+    (function () {
+      var BAKED = window.DASHBOARD_BUILD;
+      var KEY = "dashboard_reloaded_for_build";
+      function get() { try { return window.sessionStorage.getItem(KEY); } catch (e) { return null; } }
+      function set(v) { try { window.sessionStorage.setItem(KEY, v); } catch (e) {} }
+      function clear() { try { window.sessionStorage.removeItem(KEY); } catch (e) {} }
+      if (!window.fetch || !BAKED) return;
+      try {
+        fetch("version.json?ts=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (v) {
+            var live = v && Number(v.build);
+            if (!live || !isFinite(live)) return;
+            if (live <= BAKED) { clear(); return; }          // this copy is current
+            if (get() === String(live)) return;              // already reloaded for it
+            set(String(live));
+            window.location.reload();
+          })
+          .catch(function () { /* marker unavailable: leave the page alone */ });
+      } catch (e) { /* nothing to do */ }
+    })();
+  </script>
   <!-- Google Fonts: Inter & Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
