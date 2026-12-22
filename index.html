@@ -53,7 +53,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612221702;
+    window.DASHBOARD_BUILD = 202612221755;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -1551,35 +1551,50 @@
       }
       const cur = chain[idx];
       const afterDays = chain.slice(idx + 1).reduce(function (a, p) { return a + phaseDuration(p); }, 0);
-      let projectedSos = "", basis = "", evidence = "";
-      if (site.actualSos) {
-        projectedSos = site.actualSos;
-        basis = "actual-sos";
-        evidence = "the actual S.O.S. " + formatDisplayDate(site.actualSos);
-      } else if (site.phaseActualStart) {
-        projectedSos = isoAddDays(site.phaseActualStart, phaseDuration(cur) + afterDays);
-        basis = "phase-start";
-        evidence = phase.toLowerCase() + " started " + formatDisplayDate(site.phaseActualStart);
+
+      /* The duration model: the current phase's actual start plus the planned
+         durations left to run, or the chain from the last completed phase, or
+         the planned dates when nothing has been recorded. Always computed, so
+         the page can show it beside an informed forecast. */
+      let modelSos = "", modelBasis = "", modelEvidence = "";
+      if (site.phaseActualStart) {
+        modelSos = isoAddDays(site.phaseActualStart, phaseDuration(cur) + afterDays);
+        modelBasis = "phase-start";
+        modelEvidence = phase.toLowerCase() + " started " + formatDisplayDate(site.phaseActualStart);
       } else {
         const done = chain.slice(0, idx + 1).filter(function (p) { return p.actualEnd; });
         if (done.length) {
           const last = done.reduce(function (a, b) { return dateVal(b.actualEnd) > dateVal(a.actualEnd) ? b : a; });
           const rest = chain.slice(chain.indexOf(last) + 1).reduce(function (a, p) { return a + phaseDuration(p); }, 0);
-          projectedSos = isoAddDays(last.actualEnd, rest);
-          basis = "chain";
-          evidence = "the last actual end, " + last.label.toLowerCase() + " " + formatDisplayDate(last.actualEnd);
+          modelSos = isoAddDays(last.actualEnd, rest);
+          modelBasis = "chain";
+          modelEvidence = "the last actual end, " + last.label.toLowerCase() + " " + formatDisplayDate(last.actualEnd);
         } else {
           const late = cur.pe && computeDaysBetween(cur.pe, LOAD_DATE_ISO) > 0;
           const base = late ? LOAD_DATE_ISO : cur.pe;
-          projectedSos = isoAddDays(base, afterDays);
-          basis = "fallback";
-          evidence = "no actuals yet, the planned dates from " + phase.toLowerCase();
+          modelSos = isoAddDays(base, afterDays);
+          modelBasis = "fallback";
+          modelEvidence = "no actuals yet, the planned dates from " + phase.toLowerCase();
         }
+      }
+
+      /* A recorded actual S.O.S. beats everything. A team forecast beats the
+         duration model, because it is the informed number. */
+      let projectedSos = modelSos, basis = modelBasis, evidence = modelEvidence;
+      if (site.actualSos) {
+        projectedSos = site.actualSos;
+        basis = "actual-sos";
+        evidence = "the actual S.O.S. " + formatDisplayDate(site.actualSos);
+      } else if (site.teamForecastSos) {
+        projectedSos = site.teamForecastSos;
+        basis = "team-forecast";
+        evidence = "the team forecast " + formatDisplayDate(site.teamForecastSos);
       }
       const slip = (site.targetSos && projectedSos) ? computeDaysBetween(site.targetSos, projectedSos) : null;
       let status = slip === null ? "" : (slip <= 0 ? "On Track" : (slip <= 7 ? "At Risk" : "Delayed"));
       if (override) status = override;
-      return { status: status, slip: slip, projectedSos: projectedSos, evidence: evidence, basis: basis, overridden: !!override };
+      return { status: status, slip: slip, projectedSos: projectedSos, modelSos: modelSos,
+               evidence: evidence, basis: basis, overridden: !!override };
     }
 
     function calculateSiteSLA(site) {
@@ -1598,7 +1613,7 @@
       const plan = projectPhasePlan(site);
       if (plan) {
         return { status: plan.status, daysTillSos, opensOn, slip: plan.slip, overridden: plan.overridden,
-                 projectedSos: plan.projectedSos, evidence: plan.evidence, basis: plan.basis };
+                 projectedSos: plan.projectedSos, modelSos: plan.modelSos, evidence: plan.evidence, basis: plan.basis };
       }
 
       if (!site.autoSla) {
@@ -1652,6 +1667,7 @@
           slipDays: (sla.slip === undefined ? null : sla.slip),
           statusOverridden: !!sla.overridden,
           estimatedSos: sla.projectedSos || site.estimatedSos,
+          modelSos: sla.modelSos || "",
           sosEvidence: sla.evidence || "",
           sosBasis: sla.basis || "",
           dorVarianceDays,
@@ -1688,6 +1704,7 @@
             slipDays: plan ? plan.slip : null,
             statusOverridden: !!(plan && plan.overridden),
             estimatedSos: (plan && plan.projectedSos) || p.estimatedSos,
+            modelSos: (plan && plan.modelSos) || "",
             sosEvidence: (plan && plan.evidence) || "",
             sosBasis: (plan && plan.basis) || "",
             contractUrl: safeDocUrl(p.contractUrl),
@@ -2323,6 +2340,8 @@
           : `<div class="text-[10px] font-bold mt-0.5 ${s.slipDays > 7 ? 'text-rose-600' : (s.slipDays > 0 ? 'text-amber-700' : 'text-teal-700')}">slip ${s.slipDays > 0 ? '+' : ''}${s.slipDays}d</div>`;
         const estHtml = (s.estimatedSos && s.targetSos && s.estimatedSos !== s.targetSos)
           ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">Est. ${formatShortDate(s.estimatedSos)}</div>` : "";
+        const modelHtml = (s.modelSos && s.estimatedSos && s.modelSos !== s.estimatedSos && s.sosBasis === "team-forecast")
+          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">model ${formatShortDate(s.modelSos)}</div>` : "";
         const sosBasisHtml = s.sosDate
           ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.sosIsProjected ? "to projected" : "to target"} ${formatShortDate(s.sosDate)}</div>` : "";
 
@@ -2330,7 +2349,7 @@
           ? `<div onclick="event.stopPropagation()">
                <input type="date" value="${s.targetSos || ''}" onchange="quickUpdateSiteField(${s.id}, 'targetSos', this.value)" class="px-2 py-1 rounded-lg border border-blue-300 bg-blue-50/40 text-[11px] font-bold text-slate-800" />
              </div>`
-          : formatDisplayDate(s.targetSos) + estHtml;
+          : formatDisplayDate(s.targetSos) + estHtml + modelHtml;
 
         const statusCellHtml = isEdit
           ? `<div onclick="event.stopPropagation()">
@@ -2423,6 +2442,8 @@
           : `<div class="text-[10px] font-bold mt-0.5 ${s.slipDays > 7 ? 'text-rose-600' : (s.slipDays > 0 ? 'text-amber-700' : 'text-teal-700')}">slip ${s.slipDays > 0 ? '+' : ''}${s.slipDays}d</div>`;
         const estHtml = (s.estimatedSos && s.targetSos && s.estimatedSos !== s.targetSos)
           ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">Est. ${formatShortDate(s.estimatedSos)}</div>` : "";
+        const modelHtml = (s.modelSos && s.estimatedSos && s.modelSos !== s.estimatedSos && s.sosBasis === "team-forecast")
+          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">model ${formatShortDate(s.modelSos)}</div>` : "";
         const sosBasisHtml = s.sosDate
           ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.sosIsProjected ? "to projected" : "to target"} ${formatShortDate(s.sosDate)}</div>` : "";
         const notes = [s.scoutingDue, s.notes].filter(Boolean).join(" ");
@@ -2442,7 +2463,7 @@
               ${s.flag ? `<div class="text-[10px] font-semibold text-slate-400 mt-1" title="Typed in the Sheet's flag column, not the computed status">Flag: ${escHtml(s.flag)}</div>` : ''}
             </td>
             <td class="py-3.5 px-3 whitespace-nowrap font-semibold ${s.contractSignOff ? 'text-slate-700' : 'text-slate-400'}">${s.contractSignOff ? formatDisplayDate(s.contractSignOff) : (s.planStatus === 'Operating' ? 'Not in file' : 'Not signed')}</td>
-            <td class="py-3.5 px-3 whitespace-nowrap font-semibold text-slate-700">${formatDisplayDate(s.targetSos)}${estHtml}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap font-semibold text-slate-700">${formatDisplayDate(s.targetSos)}${estHtml}${modelHtml}</td>
             <td class="py-3.5 px-3 whitespace-nowrap">${daysHtml}${slipHtml}${sosBasisHtml}</td>
             <td class="py-3.5 px-3 text-[11px] text-slate-600 leading-relaxed">${escHtml(notes) || '<span class="text-slate-400">—</span>'}</td>
             <td class="py-3.5 pl-3 pr-5 whitespace-nowrap text-slate-600 font-medium">${escHtml(s.actionOwner) || '—'}</td>
@@ -3710,11 +3731,16 @@
       const slipTxt = slip === null ? "\u2014" : (slip > 0 ? "+" + slip + "d" : slip + "d");
       const targetTxt = site.targetSos ? formatDisplayDate(site.targetSos) : "\u2014";
       const sosLabel = phase === "Opened" ? "Actual S.O.S." : "Projected S.O.S.";
+      const modelSos = site.modelSos || "";
+      /* The duration model is shown beside an informed forecast, where the two
+         can be compared. Beside a recorded actual S.O.S. it would only be noise. */
+      const showModel = !!(modelSos && est && modelSos !== est && site.sosBasis === "team-forecast");
       const basis = site.statusOverridden
         ? "set by the Sheet's Status override column; the projection is " + slipTxt + " against the target."
         : (phase === "Opened" ? "the branch is trading, so no slip is measured."
           : (phase === "Not Started" ? "the branch has not started scouting, so no slip is measured."
-            : "projected from " + (evidence || "the Sheet's planned dates") + "; slip " + slipTxt + " against the target " + targetTxt + "."));
+            : "projected from " + (evidence || "the Sheet's planned dates") + "; slip " + slipTxt + " against the target " + targetTxt + "."
+              + (showModel ? " The duration model gives " + formatDisplayDate(modelSos) + "." : "")));
 
       return `
         <div class="rounded-2xl border border-slate-200 p-4">
@@ -3742,6 +3768,7 @@
             <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
               <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">${sosLabel}</div>
               <div class="text-xs font-extrabold text-[#0F172A] mt-1">${est ? formatDisplayDate(est) : '\u2014'}${(est && site.targetSos && est !== site.targetSos) ? ' <span class="text-[10px] font-bold text-amber-700">(target ' + targetTxt + ')</span>' : ''}</div>
+              ${showModel ? '<div class="text-[10px] font-semibold text-slate-400 mt-0.5">duration model ' + formatDisplayDate(modelSos) + '</div>' : ''}
             </div>
           </div>
           <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed"><span class="font-bold text-slate-600">${site.computedStatus}</span> \u2014 ${basis}</p>
@@ -4589,7 +4616,7 @@
       ["projectedPhaseEnd", "date", "Projected phase end"], ["slipDays", "numOrNull", "Slip (days)"],
       ["sheetStatus", "str", "Status"], ["statusOverride", "str", "Status override"], ["estimatedSos", "date", "Estimated S.O.S"],
       ["phasePlanStart", "date", "Phase planned start"], ["phasePlanEnd", "date", "Phase planned end"], ["phaseActualEnd", "date", "Phase actual end"],
-      ["phaseActualStart", "date", "Phase actual start"]
+      ["phaseActualStart", "date", "Phase actual start"], ["teamForecastSos", "date", "Team forecast S.O.S"]
     ];
 
     var ROADMAP_FIELDS = [
