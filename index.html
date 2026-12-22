@@ -53,7 +53,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612211215;
+    window.DASHBOARD_BUILD = 202612221126;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -1128,6 +1128,62 @@
       return list;
     })();
 
+    // A timeline week index (0 = 1st Nov 2026 ... 31 = 22nd Jun 2027) as
+    // YYYY-MM-DD. Weeks start on the 1st, 8th, 15th and 22nd of their month,
+    // the same grid the roadmap strip draws, so a week read from the Sheet
+    // lands on the column it is drawn in. Anything outside the grid is blank.
+    const WEEK_START_DAYS = [1, 8, 15, 22];
+    function timelineWeekIso(index) {
+      if (index === "" || index === null || index === undefined) return "";
+      const i = Number(index);
+      if (!isFinite(i) || i < 0 || i >= TIMELINE_WEEKS.length || Math.floor(i) !== i) return "";
+      const wk = TIMELINE_WEEKS[i];
+      const monthIdx = monthFromName(wk.monthKey);
+      const year = Number(String(wk.monthKey).slice(-4));
+      const day = WEEK_START_DAYS[wk.weekNum - 1];
+      if (!monthIdx || !year || !day) return "";
+      return isoFromParts(year, monthIdx, day);
+    }
+
+    // A month name is the one date form that cannot be misread, so it is
+    // matched here and nowhere else.
+    function monthFromName(name) {
+      var t = String(name || "").toLowerCase().slice(0, 3);
+      var i;
+      for (i = 0; i < MONTH_ABBR.length; i++) {
+        if (MONTH_ABBR[i].toLowerCase() === t) return i + 1;
+      }
+      return 0;
+    }
+
+    // Builds YYYY-MM-DD only from a real calendar date. 31/02 comes back
+    // empty instead of rolling into March.
+    function isoFromParts(y, mo, d) {
+      if (!(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return "";
+      var dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return "";
+      return y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d;
+    }
+
+    // The week column a date falls in, on the same 1st/8th/15th/22nd grid the
+    // strip draws. Returns null when the date is outside the strip's
+    // Nov 2026 - Jun 2027 span, so the caller can fall back rather than pin
+    // the TODAY line to an edge column.
+    function weekIndexFromDate(isoDate) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || "").trim());
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      const weekNum = d <= 7 ? 1 : d <= 14 ? 2 : d <= 21 ? 3 : 4;
+      for (let i = 0; i < TIMELINE_WEEKS.length; i++) {
+        const wk = TIMELINE_WEEKS[i];
+        if (wk.weekNum !== weekNum) continue;
+        if (monthFromName(wk.monthKey) !== mo) continue;
+        if (Number(String(wk.monthKey).slice(-4)) !== y) continue;
+        return i;
+      }
+      return null;
+    }
+
     // Baseline defaults are intentionally EMPTY: every portfolio value now comes
     // from the CSV data source (Google Sheet tabs, or the bundled copies in /data).
     const INITIAL_SLA_CONFIG = {};
@@ -1248,6 +1304,17 @@
       if (payload.timeplans) {
         state.timeplans = JSON.parse(JSON.stringify(payload.timeplans));
       }
+      applyTodayWeekFromReportDate();
+    }
+
+    // The TODAY line follows the report date, which is the date the portfolio
+    // figures describe and is stamped with every update. The Settings
+    // todayWeekIndex cell is the fallback and only takes effect when there is
+    // no report date, or when the report date falls outside the strip's
+    // Nov 2026 - Jun 2027 span.
+    function applyTodayWeekFromReportDate() {
+      const derived = weekIndexFromDate(state.reportDate);
+      if (derived !== null) state.todayWeekIndex = derived;
     }
 
     function loadState() {
@@ -1412,10 +1479,23 @@
       return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
     }
 
+    // An opening date that has not arrived yet. Until it does the branch is not
+    // live, however the Sheet's status cell reads, and the day count is the wait
+    // to that date rather than to the target. The moment the date passes the
+    // branch reads Live again with no edit on the day, here or in the Sheet.
+    function openingDateIfFuture(site) {
+      if (!site.actualSos || !LOAD_DATE_ISO) return "";
+      const wait = computeDaysBetween(LOAD_DATE_ISO, site.actualSos);
+      return wait !== null && wait > 0 ? site.actualSos : "";
+    }
+
     function calculateSiteSLA(site) {
+      const opensOn = openingDateIfFuture(site);
       // Recalculate daysTillSos from the real current date (unless the site is already operating)
       let daysTillSos = site.daysTillSos;
-      if (site.actualSos || site.currentStage === "Completed") {
+      if (opensOn) {
+        daysTillSos = computeDaysBetween(LOAD_DATE_ISO, opensOn);
+      } else if (site.actualSos || site.currentStage === "Completed") {
         daysTillSos = 0;
       } else if (site.targetSos && LOAD_DATE_ISO) {
         const diff = computeDaysBetween(LOAD_DATE_ISO, site.targetSos);
@@ -1423,7 +1503,10 @@
       }
 
       if (!site.autoSla) {
-        return { status: site.overallStatus, daysTillSos };
+        // A row marked Operating before its opening date has arrived would
+        // print a launch that has not happened. It reads On Track until then.
+        const status = (opensOn && site.overallStatus === "Operating") ? "On Track" : site.overallStatus;
+        return { status, daysTillSos, opensOn };
       }
 
       const stage = (site.currentStage || "").toLowerCase();
@@ -1433,24 +1516,24 @@
       const bufferLimit = Number(state.slaConfig?.atRiskBufferDays || 7);
 
       // Excel Formula Logic (Driven dynamically by SLA Config):
-      if (site.actualSos || stage === "completed" || stage === "operating") {
-        return { status: "Operating", daysTillSos: 0 };
+      if (!opensOn && (site.actualSos || stage === "completed" || stage === "operating")) {
+        return { status: "Operating", daysTillSos: 0, opensOn };
       }
       if (daysTillSos < 0) {
-        return { status: "Delayed", daysTillSos };
+        return { status: "Delayed", daysTillSos, opensOn };
       }
       if (stage.includes("scout") || stage.includes("dor")) {
         const buffer = (isHub ? hubSla : retailSla) - daysTillSos;
-        if (buffer > bufferLimit) return { status: "Delayed", daysTillSos };
-        if (buffer >= 1) return { status: "At Risk", daysTillSos };
+        if (buffer > bufferLimit) return { status: "Delayed", daysTillSos, opensOn };
+        if (buffer >= 1) return { status: "At Risk", daysTillSos, opensOn };
       }
       if (stage.includes("design") || stage.includes("3d")) {
         const designWindow = isHub ? Math.round(hubSla * 0.5) : Math.round(retailSla * 0.6);
         const buffer = designWindow - daysTillSos;
-        if (buffer > bufferLimit) return { status: "Delayed", daysTillSos };
-        if (buffer >= 1) return { status: "At Risk", daysTillSos };
+        if (buffer > bufferLimit) return { status: "Delayed", daysTillSos, opensOn };
+        if (buffer >= 1) return { status: "At Risk", daysTillSos, opensOn };
       }
-      return { status: "On Track", daysTillSos };
+      return { status: "On Track", daysTillSos, opensOn };
     }
 
     function getActiveEnrichedSites() {
@@ -1462,6 +1545,7 @@
           portfolioType: "active",
           computedStatus: sla.status,
           computedDaysTillSos: sla.daysTillSos,
+          opensOn: sla.opensOn || "",
           dorVarianceDays,
           planContractSignOff: site.contractSignOff || "",
           planningNotes: site.notes || "",
@@ -1478,14 +1562,17 @@
       return state.pipeline
         .filter(p => !activeNames[normBranchName(p.name)])
         .map(p => {
-          const planStatus = p.overallStatus || "";
-          const days = planStatus === "Operating" ? 0 : computeDaysBetween(LOAD_DATE_ISO, p.targetSos);
+          const opensOn = openingDateIfFuture(p);
+          const rawStatus = p.overallStatus || "";
+          const planStatus = (opensOn && rawStatus === "Operating") ? "On Track" : rawStatus;
+          const days = opensOn ? computeDaysBetween(LOAD_DATE_ISO, opensOn) : (planStatus === "Operating" ? 0 : computeDaysBetween(LOAD_DATE_ISO, p.targetSos));
           return {
             ...p,
             planStatus: planStatus,
             portfolioType: "pipeline",
             computedStatus: planStatus,
             computedDaysTillSos: days,
+            opensOn: opensOn,
             contractUrl: safeDocUrl(p.contractUrl),
             factSheetUrl: safeDocUrl(p.factSheetUrl)
           };
@@ -1628,6 +1715,7 @@
     function updateReportDate(newDate) {
       if (!newDate) return;
       state.reportDate = newDate;
+      applyTodayWeekFromReportDate();
       saveState();
       renderAll();
       showToast(`Updated reporting date to ${formatDisplayDate(newDate)}`);
@@ -1834,6 +1922,18 @@
       const activeBadge = document.getElementById("activeCountBadge");
       if (activeBadge) activeBadge.textContent = `${active.length} site${active.length === 1 ? '' : 's'}`;
 
+      // "Scouting from" is the earliest scouting start the Roadmap tab gives
+      // these branches, read off the same week grid the strip draws. When the
+      // tab carries no week for them the card says nothing rather than a date
+      // that is not in the Sheet.
+      const notStartedScoutStart = pipelineNotStarted
+        .map(s => {
+          const row = (state.roadmapSites || []).find(r => String(r.name).trim().toLowerCase() === String(s.name).trim().toLowerCase());
+          return row ? timelineWeekIso(row.scoutStart) : "";
+        })
+        .filter(Boolean)
+        .sort()[0] || "";
+
       const cards = [
         {
           label: "Total Portfolio",
@@ -1870,7 +1970,7 @@
         {
           label: "Pipeline Not Started",
           value: pipelineNotStarted.length,
-          sub: pipelineNotStarted.length ? pipelineNotStarted.map(s => s.name).join(" • ") + " — scouting from 15 Jan 2027" : "All branches in scouting",
+          sub: pipelineNotStarted.length ? pipelineNotStarted.map(s => s.name).join(" • ") + (notStartedScoutStart ? " — scouting from " + formatDisplayDate(notStartedScoutStart) : "") : "All branches in scouting",
           accent: "border-l-4 border-l-slate-400",
           badge: "Not scouting yet",
           badgeCls: "bg-slate-100 text-slate-600"
@@ -1991,7 +2091,7 @@
         const barPct = isLive ? 100 : Math.min(100, Math.max(8, (Math.abs(days) / maxDays) * 100));
 
         let barColor = "bg-teal-600";
-        let labelText = `${days}d left`;
+        let labelText = s.opensOn ? `${days}d to open` : `${days}d left`;
         let labelCls = "text-slate-700";
 
         if (isLive) {
@@ -2027,7 +2127,7 @@
               <div class="flex items-center gap-2 min-w-0">
                 <span class="font-bold text-[#0F172A] group-hover:text-blue-700 truncate">${s.name}</span>
                 ${tag}
-                <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">${formatDisplayDate(s.targetSos)}</span>
+                <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">${formatDisplayDate(s.opensOn || s.targetSos)}</span>
               </div>
               <span class="font-extrabold ${labelCls} whitespace-nowrap">${labelText}</span>
             </div>
@@ -2094,9 +2194,11 @@
         // The lateness number moved into the drawer; this column states the stage.
         const stageTextHtml = `<span class="font-bold text-slate-700">${escHtml(plainStage(s))}</span>`;
 
-        const daysHtml = s.computedStatus === "Operating"
-          ? `<span class="font-extrabold text-emerald-700">Live</span>`
-          : `<span class="font-extrabold ${s.computedDaysTillSos < 0 ? 'text-rose-600' : 'text-slate-800'}">${s.computedDaysTillSos}d</span>`;
+        const daysHtml = s.opensOn
+          ? `<span class="font-extrabold text-emerald-700" title="Opens ${formatDisplayDate(s.opensOn)}">Opens ${formatShortDate(s.opensOn)}</span>`
+          : (s.computedStatus === "Operating"
+            ? `<span class="font-extrabold text-emerald-700">Live</span>`
+            : `<span class="font-extrabold ${s.computedDaysTillSos < 0 ? 'text-rose-600' : 'text-slate-800'}">${s.computedDaysTillSos}d</span>`);
 
         const targetSosCellHtml = isEdit
           ? `<div onclick="event.stopPropagation()">
@@ -2194,9 +2296,11 @@
       };
 
       body.innerHTML = rows.map((s, i) => {
-        const daysHtml = s.planStatus === "Operating"
-          ? `<span class="font-extrabold text-emerald-700">Live</span>`
-          : `<span class="font-extrabold ${s.computedDaysTillSos < 0 ? 'text-rose-600' : (s.computedDaysTillSos <= 70 ? 'text-amber-700' : 'text-slate-800')}">${s.computedDaysTillSos}d</span>`;
+        const daysHtml = s.opensOn
+          ? `<span class="font-extrabold text-emerald-700" title="Opens ${formatDisplayDate(s.opensOn)}">Opens ${formatShortDate(s.opensOn)}</span>`
+          : (s.planStatus === "Operating"
+            ? `<span class="font-extrabold text-emerald-700">Live</span>`
+            : `<span class="font-extrabold ${s.computedDaysTillSos < 0 ? 'text-rose-600' : (s.computedDaysTillSos <= 70 ? 'text-amber-700' : 'text-slate-800')}">${s.computedDaysTillSos}d</span>`);
         const notes = [s.scoutingDue, s.notes].filter(Boolean).join(" ");
         return `
           <tr onclick="openSiteDrawer(${s.id})" class="hover:bg-slate-50/90 transition-colors cursor-pointer group">
@@ -3457,7 +3561,7 @@
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-[10px] font-bold uppercase text-slate-400">Days to S.O.S.</div>
             <div class="text-xs font-extrabold ${site.computedStatus === 'Operating' ? 'text-emerald-700' : 'text-slate-800'} mt-1">
-              ${site.computedStatus === 'Operating' ? 'Operating' : site.computedDaysTillSos + ' Days'}
+              ${site.opensOn ? 'Opens ' + formatDisplayDate(site.opensOn) : (site.computedStatus === 'Operating' ? 'Operating' : site.computedDaysTillSos + ' Days')}
             </div>
           </div>
         </div>
@@ -3533,7 +3637,7 @@
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <div class="text-[10px] font-bold uppercase text-slate-400">Days Remaining</div>
               <div class="text-xs font-extrabold ${site.computedDaysTillSos < 0 ? 'text-rose-600' : 'text-emerald-700'} mt-1">
-                ${site.computedStatus === 'Operating' ? 'Launched' : `${site.computedDaysTillSos} Days`}
+                ${site.opensOn ? 'Opens ' + formatDisplayDate(site.opensOn) : (site.computedStatus === 'Operating' ? 'Launched' : `${site.computedDaysTillSos} Days`)}
               </div>
             </div>
           </div>
@@ -4182,18 +4286,26 @@
     function bool(v) { var t = str(v).toLowerCase(); return t === "true" || t === "1" || t === "yes" || t === "y"; }
     function pad(n) { return (String(n).length < 2 ? "0" : "") + n; }
 
-    /* Dates are kept as YYYY-MM-DD strings. Google Sheets may publish a date cell
-       as 2026-07-25, 7/25/2026 or "Jul 25, 2026"; all three are normalised. */
+    /* Dates are kept as YYYY-MM-DD strings, and nothing here guesses.
+       - A published date cell arrives as 2026-07-25 and is read as it stands.
+       - Anything else made of numbers is read the way his files are written,
+         day first: 07/12/2026 and 07-12-2026 are both 7 December 2026.
+       - A month name cannot be misread, so "7 Dec 2026" and "Dec 7, 2026"
+         are accepted in either order.
+       - A value that fits none of those is left blank. A blank date is
+         visible on the page; a date in the wrong month is not. */
     function dateStr(v) {
       var t = str(v);
       if (t === "") return "";
       var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
-      if (m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]);
-      m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
-      if (m) return m[3] + "-" + pad(m[1]) + "-" + pad(m[2]);
-      var dt = new Date(t);
-      if (!isNaN(dt.getTime())) return dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate());
-      return t;
+      if (m) return isoFromParts(Number(m[1]), Number(m[2]), Number(m[3]));
+      m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(t);
+      if (m) return isoFromParts(Number(m[3]), Number(m[2]), Number(m[1]));
+      m = /^(\d{1,2})[\s\-]+([A-Za-z]{3,})\.?[\s\-,]+(\d{4})$/.exec(t);
+      if (m) return isoFromParts(Number(m[3]), monthFromName(m[2]), Number(m[1]));
+      m = /^([A-Za-z]{3,})\.?[\s\-]+(\d{1,2}),?[\s\-]+(\d{4})$/.exec(t);
+      if (m) return isoFromParts(Number(m[3]), monthFromName(m[1]), Number(m[2]));
+      return "";
     }
 
     /* ---------- column contract: the keys of the site / roadmap objects, in order ---------- */
