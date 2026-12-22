@@ -1,8 +1,8 @@
 key,value
-reportDate,2026-12-16
+reportDate,2026-12-21
 dashboardTitle,RETAIL SHOPS & DARK HUBS EXPANSION
 dashboardSubtitle,Executive Portfolio Follow-Up & 2027 Rollout Roadmap
-todayWeekIndex,5
+todayWeekIndex,7
 slaConfig.retailSlaDays,75
 slaConfig.retailFitoutDays,45
 slaConfig.hubSlaDays,60

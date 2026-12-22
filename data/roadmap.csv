@@ -1,6 +1,6 @@
 id,name,format,status,scoutStart,scoutEnd,execStart,execEnd,sosWeek,sosDateLabel,budgetWeek,budgetLabel
 RM_1,Marghany,Retail Shop,Operating,,,0,0,8,1st Jan,8,1st Jan Budget
-RM_2,Kafr El Sheikh,Retail Shop,Delayed,,,0,4,4,7th Dec,8,1st Jan Budget
+RM_2,Kafr El Sheikh,Retail Shop,In Progress,,,0,4,7,24th Dec,8,1st Jan Budget
 RM_3,Grand West,Retail Shop,In Progress,,,1,7,8,1st Jan,8,1st Jan
 RM_4,Total El Hosary,Retail Shop,Delayed,0,5,2,7,8,1st Jan,8,1st Jan
 RM_5,Seoudi - Tagamoa,Retail Shop,Delayed,0,3,2,7,8,1st Jan,8,1st Jan
