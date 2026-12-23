@@ -1,5 +1,5 @@
 {
-  "build": 202612231435,
-  "built_at": "2026-12-23T16:35:00+02:00",
-  "note": "Forecast Roadmap: roadmap on a pinned month/week time axis with S.O.S. dates and budget marks on separate bands, gate names written out (CSO Contract Sign Off, SOS Start of Sales)"
+  "build": 202612240120,
+  "built_at": "2026-12-24T01:20:00+02:00",
+  "note": "Three-page executive portfolio dashboard: Executive Overview, Expansion Roadmap 2027 Budget, Governance (DOR/DOD and standard timeplans), with the previous single-page dashboard kept at legacy.html. ElAbd badge at 56px in the header, numbered rows, full words in the bars, S.O.S milestone labels, tabs linked between the three pages."
 }
