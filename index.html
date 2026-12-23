@@ -55,7 +55,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612231215;
+    window.DASHBOARD_BUILD = 202612231305;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -2185,7 +2185,7 @@
       if (st.includes("not yet")) return 0;
       if (st.includes("scout") || st.includes("dor")) return 1;
       if (st.includes("design") || st.includes("3d")) return 2;
-      if (st.includes("construction") || st.includes("fit")) return 3;
+      if (st.includes("construction") || st.includes("fit") || st.includes("finish")) return 3;
       if (st.includes("completed") || s.computedStatus === "Operating") return 4;
       return 0;
     }
@@ -2383,7 +2383,7 @@
         const st = (s.currentStage || "").toLowerCase();
         let step = 1;
         if (st.includes("completed") || s.computedStatus === "Operating") step = 4;
-        else if (st.includes("construction") || st.includes("fit")) step = 3;
+        else if (st.includes("construction") || st.includes("fit") || st.includes("finish")) step = 3;
         else if (st.includes("design") || st.includes("3d")) step = 2;
 
         const stageCellHtml = isEdit
