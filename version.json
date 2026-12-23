@@ -1,1 +1,5 @@
-{"build": 202612231305, "built_at": "2026-12-23T13:05:00+02:00", "note": "Finishing counts as construction and fit-out in the stage chart and progression pips"}
+{
+  "build": 202612231425,
+  "built_at": "2026-12-23T16:25:00+02:00",
+  "note": "Forecast Roadmap view: his roadmap read from the new Forecast tab, baseline / actual / forecast kept apart, a future-dated actual shown as forecast"
+}

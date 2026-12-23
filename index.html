@@ -38,6 +38,7 @@
         sitesNew: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=2123712731&single=true&output=csv",   /* <- Sheet "Sites_New": what he types */
         calc:     "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=1183432997&single=true&output=csv",   /* <- Sheet "Calc": per-phase model and as-planned block */
         summary:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=1052793604&single=true&output=csv",   /* <- Sheet "Summary": the readings the page displays */
+        forecast: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=1104265855&single=true&output=csv",   /* <- Sheet "Forecast": his roadmap, baseline / actual / forecast */
         roadmap:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?single=true&output=csv&gid=2029123488",   /* <- Google Sheet "Roadmap" tab, published as CSV */
         settings: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?single=true&output=csv&gid=53507320"    /* <- Google Sheet "Settings" tab, published as CSV */
       },
@@ -55,7 +56,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612231305;
+    window.DASHBOARD_BUILD = 202612231425;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -379,6 +380,10 @@
         </button>
         <button id="tabBtn-governance" onclick="switchTab('governance')" class="tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-2">
           <span>3. Governance, DOR/DOD &amp; Standard Timelines</span>
+        </button>
+        <button id="tabBtn-forecast" onclick="switchTab('forecast')" class="tab-btn whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-2">
+          <span>4. Forecast Roadmap</span>
+          <span id="tabCountForecast" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">0</span>
         </button>
       </nav>
     </div>
@@ -764,6 +769,38 @@
     <!-- ===================================================================== -->
     <!-- TAB 3: STANDARD TIMEPLANS & DOR/DOD GOVERNANCE                        -->
     <!-- ===================================================================== -->
+    <section id="tabContent-forecast" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[#0F172A]">Forecast Roadmap — baseline, actual and forecast by branch</h2>
+            <p class="text-xs text-slate-500 mt-1 max-w-3xl">The gates the roadmap draws — Scouting, CSO, SOS and Budget — with baseline, actual and forecast kept apart where the roadmap marks them, and a single reading where it does not. A branch with no baseline or forecast marking is complete as it stands and is not flagged.</p>
+          </div>
+          <span id="forecastBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0 branches</span>
+        </div>
+        <div id="forecastSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4"></div>
+      </div>
+      <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-y border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 pl-5 pr-2 w-10">#</th>
+                <th class="py-3 px-3">Branch</th>
+                <th class="py-3 px-3">Format</th>
+                <th class="py-3 px-3 min-w-[190px]">Scouting</th>
+                <th class="py-3 px-3 min-w-[190px]">CSO</th>
+                <th class="py-3 px-3 min-w-[170px]">SOS</th>
+                <th class="py-3 pl-3 pr-5 min-w-[140px]">Budget</th>
+              </tr>
+            </thead>
+            <tbody id="forecastTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 px-1">A week cell is read as the first day of that week (W1 = the 1st, W2 = the 8th, W3 = the 15th, W4 = the 22nd). A date written in the roadmap wins over a bar where both exist. A row marked actual whose own date has not arrived yet is shown as forecast. Nothing here is inferred from the other gates.</p>
+    </section>
+
     <section id="tabContent-governance" class="hidden space-y-6">
 
       <!-- Top Governance Cards: DOR 4 Mandatory Items & SLA Thresholds -->
@@ -1234,6 +1271,7 @@
       sites: [],
       pipeline: [],
       roadmapSites: [],
+      forecastRows: [],
       dorCriteria: [],
       slaConfig: { ...INITIAL_SLA_CONFIG },
       timeplans: JSON.parse(JSON.stringify(INITIAL_TIMEPLANS)),
@@ -1304,6 +1342,10 @@
       if (Array.isArray(payload.roadmapSites) && payload.roadmapSites.length > 0) {
         state.roadmapSites = JSON.parse(JSON.stringify(payload.roadmapSites));
       }
+      if (Array.isArray(payload.forecastRows)) {
+        state.forecastRows = JSON.parse(JSON.stringify(payload.forecastRows));
+      }
+      try { renderForecastView(); } catch (e) { console.error("[forecast]", e); }
       if (payload.reportDate) state.reportDate = payload.reportDate;
       if (payload.dashboardTitle) state.dashboardTitle = payload.dashboardTitle;
       if (payload.dashboardSubtitle) state.dashboardSubtitle = payload.dashboardSubtitle;
@@ -1934,10 +1976,197 @@
       showToast("Updated PMO Owner PIN — export Master HTML to keep it permanent");
     }
 
+    /* =====================================================================
+       FORECAST VIEW — his branch roadmap (baseline / actual / forecast)
+       Reads the Sheet's Forecast tab. Nothing is computed here beyond grouping
+       the rows by branch and gate and reading the file's own labels; every
+       date shown is the one the file holds.
+       ===================================================================== */
+    function forecastByBranch() {
+      const rows = state.forecastRows || [];
+      const order = [], by = {};
+      rows.forEach(function (r) {
+        const key = r.branch;
+        if (!by[key]) { by[key] = { branch: key, format: r.format, gates: {} }; order.push(key); }
+        if (!by[key].gates[r.gate]) by[key].gates[r.gate] = [];
+        by[key].gates[r.gate].push(r);
+      });
+      return order.map(function (k) { return by[k]; });
+    }
+
+    const FORECAST_VARIANT_CLS = {
+      "Baseline": "bg-slate-100 text-slate-700 border-slate-300",
+      "Actual": "bg-emerald-50 text-emerald-800 border-emerald-300",
+      "Forecast": "bg-amber-50 text-amber-800 border-amber-300"
+    };
+
+    function forecastChip(variant) {
+      const cls = FORECAST_VARIANT_CLS[variant];
+      if (!cls) return "";   /* a single value carries no chip: the file marks nothing */
+      return '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border ' + cls + '">' + escHtml(variant) + '</span> ';
+    }
+
+    const FORECAST_GATE_WORDS = /^(budget|s\.?o\.?s\.?|forcasted|forecast)$/i;
+
+    /* The written dates the file puts on a gate row, in order, without the
+       gate words and without repeating one that appears twice. */
+    function forecastWrittenDates(r) {
+      const out = [];
+      [r.label1, r.label2].forEach(function (v) {
+        const t = String(v || "").trim();
+        if (!t || FORECAST_GATE_WORDS.test(t)) return;
+        const key = t.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (out.some(function (o) { return o.key === key; })) return;
+        out.push({ key: key, text: t });
+      });
+      return out.map(function (o) { return o.text; });
+    }
+
+    function forecastBudgetDate(r) {
+      if (String(r.label1 || "").trim().toLowerCase() === "budget" && r.label1Date) return r.label1Date;
+      if (String(r.label2 || "").trim().toLowerCase() === "budget" && r.label2Date) return r.label2Date;
+      return "";
+    }
+
+    /* A date that has not arrived cannot be an actual, whatever the row label
+       says: such a row is shown as forecast. */
+    function forecastTodayIso() {
+      const t = String(state.reportDate || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+      const d = new Date();
+      const two = function (n) { return (n < 10 ? "0" : "") + n; };
+      return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+    }
+
+    function forecastLatestDate(r) {
+      const cands = [r.to, r.label1Date, r.label2Date, r.from].filter(function (x) {
+        return x && /^\d{4}-\d{2}-\d{2}$/.test(x);
+      }).sort();
+      return cands.length ? cands[cands.length - 1] : "";
+    }
+
+    function forecastShownVariant(r) {
+      if (r.variant !== "Actual") return r.variant;
+      const last = forecastLatestDate(r);
+      return (last && last > forecastTodayIso()) ? "Forecast" : "Actual";
+    }
+
+    function forecastRange(r) {
+      if (!r.from && !r.to) return "";
+      return (r.from ? formatShortDate(r.from) : "?") + " – " + (r.to ? formatShortDate(r.to) : "?");
+    }
+
+    /* One gate cell: a line per variant the file marks, each carrying its own
+       value so baseline and forecast are never merged into a single date. */
+    function forecastGateHtml(branch, gate) {
+      const rows = (branch.gates[gate] || []);
+      if (!rows.length) return '<span class="text-slate-400">—</span>';
+      return rows.map(function (r) {
+        let main = "", sub = "";
+        if (gate === "SOS") {
+          const written = forecastWrittenDates(r);
+          main = written[0] || "";
+          if (written.length > 1) sub = "target " + written[1];
+          if (!main && r.label1Date) main = formatDisplayDate(r.label1Date);
+        } else {
+          /* The budget date has its own column, so it is not repeated here. */
+          main = forecastRange(r);
+          if (!main) {
+            const l1 = String(r.label1 || "").trim();
+            /* A "Forcasted" label is this gate's own date and belongs here; only
+               the budget and S.O.S words are carried by their own columns. */
+            main = (r.label1Date && !/^(budget|s\.?o\.?s\.?)$/i.test(l1)) ? formatDisplayDate(r.label1Date) : "—";
+          }
+        }
+        return '<div class="mb-1 last:mb-0 leading-4">' + forecastChip(forecastShownVariant(r)) +
+          (main ? '<span class="font-bold text-slate-800 text-[11px]">' + escHtml(main) + '</span>' : '') +
+          (sub ? '<span class="text-[10px] font-semibold text-slate-500">' + (main ? ' · ' : '') + escHtml(sub) + '</span>' : '') +
+          '</div>';
+      }).join('');
+    }
+
+    function forecastBudgetHtml(branch) {
+      const rows = (branch.gates['CSO'] || []).concat(branch.gates['SOS'] || []);
+      const seen = {}, out = [];
+      rows.forEach(function (r) {
+        const d = forecastBudgetDate(r);
+        if (!d || seen[d]) return;
+        seen[d] = true;
+        out.push({ v: forecastShownVariant(r), d: d });
+      });
+      if (!out.length) return '<span class="text-slate-400">—</span>';
+      return out.map(function (h) {
+        return '<div class="mb-1 last:mb-0 leading-4">' + forecastChip(h.v) +
+          '<span class="font-bold text-slate-800 text-[11px]">' + formatDisplayDate(h.d) + '</span></div>';
+      }).join('');
+    }
+
+    function renderForecastView() {
+      const branches = forecastByBranch();
+      const badge = document.getElementById("forecastBadge");
+      if (badge) badge.textContent = branches.length + " branches";
+      const countEl = document.getElementById("tabCountForecast");
+      if (countEl) countEl.textContent = branches.length;
+
+      const marked = branches.filter(function (b) {
+        return Object.keys(b.gates).some(function (g) {
+          return b.gates[g].some(function (r) { return r.variant !== "Single"; });
+        });
+      }).length;
+
+      /* A branch whose baseline reading and later reading disagree: the forecast
+         moved that gate. Read from the file's own rows, nothing inferred. */
+      const moved = branches.filter(function (b) {
+        return Object.keys(b.gates).some(function (g) {
+          const rows = b.gates[g];
+          if (rows.length < 2) return false;
+          const val = function (r) { return [forecastRange(r), forecastWrittenDates(r).join("|"), forecastBudgetDate(r)].join("|"); };
+          const first = val(rows[0]);
+          return rows.some(function (r) { return val(r) !== first; });
+        });
+      }).length;
+
+      const sum = document.getElementById("forecastSummary");
+      if (sum) {
+        const cards = [
+          ["Branches in the file", branches.length, "border-slate-200", "text-[#0F172A]"],
+          ["Marked baseline + forecast", marked, "border-amber-200", "text-amber-700"],
+          ["As they stand, no marking", branches.length - marked, "border-slate-200", "text-slate-700"],
+          ["Forecast differs from the plan", moved, "border-emerald-200", "text-emerald-700"]
+        ];
+        sum.innerHTML = cards.map(function (c) {
+          return '<div class="p-2.5 rounded-lg border bg-white ' + c[2] + '"><div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">' + c[0] + '</div>' +
+            '<div class="text-lg font-extrabold ' + c[3] + ' mt-0.5">' + c[1] + '</div></div>';
+        }).join("");
+      }
+
+      const body = document.getElementById("forecastTableBody");
+      if (!body) return;
+      if (!branches.length) {
+        body.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500">The Forecast tab has no rows yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = branches.map(function (b, i) {
+        const fmt = String(b.format || "").toLowerCase().indexOf("hub") >= 0
+          ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">Dark Hub</span>'
+          : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Retail Shop</span>';
+        return '<tr class="hover:bg-slate-50/80 align-top">' +
+          '<td class="py-3 pl-5 pr-2 font-bold text-slate-400">' + (i + 1) + '</td>' +
+          '<td class="py-3 px-3 font-extrabold text-[#0F172A]">' + escHtml(b.branch) + '</td>' +
+          '<td class="py-3 px-3 whitespace-nowrap">' + fmt + '</td>' +
+          '<td class="py-3 px-3">' + forecastGateHtml(b, "Scouting") + '</td>' +
+          '<td class="py-3 px-3">' + forecastGateHtml(b, "CSO") + '</td>' +
+          '<td class="py-3 px-3">' + forecastGateHtml(b, "SOS") + '</td>' +
+          '<td class="py-3 pl-3 pr-5">' + forecastBudgetHtml(b) + '</td>' +
+          '</tr>';
+      }).join("");
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       if (tabName === "governance") setTimeout(() => { if (typeof tlFitLanes === "function") tlFitLanes(); }, 0);
-      ["portfolio", "roadmap", "governance"].forEach(t => {
+      if (tabName === "forecast") { try { renderForecastView(); } catch (e) { console.error(e); } }
+      ["portfolio", "roadmap", "forecast", "governance"].forEach(t => {
         const btn = document.getElementById(`tabBtn-${t}`);
         const content = document.getElementById(`tabContent-${t}`);
         if (t === tabName) {
@@ -4714,7 +4943,7 @@
       }
     }
 
-    function buildState(sitesNewText, calcText, summaryText, roadmapText, settingsText) {
+    function buildState(sitesNewText, calcText, summaryText, roadmapText, settingsText, forecastText) {
       /* Dates in a published CSV come back in the Sheet's own locale (m/d/yyyy). */
       NUMERIC_DATE_MONTH_FIRST = true;
       var typed = toRecords(parseCSV(sitesNewText));
@@ -4729,6 +4958,24 @@
         var raw = r.value !== undefined ? r.value : r.Value;
         setPath(settings, key, coerce(raw));
       });
+
+      /* Forecast tab: his roadmap file, one row per branch per gate per variant.
+         Read straight across - nothing here derives or fills a date. */
+      var forecastRows = toRecords(parseCSV(forecastText || "")).map(function (r) {
+        return {
+          branch: str(r["Branch"]),
+          format: str(r["Format"]),
+          gate: str(r["Gate"]),
+          variant: str(r["Variant"]) || "Single",
+          from: dateStr(r["From"]),
+          to: dateStr(r["To"]),
+          label1: str(r["Label 1"]),
+          label1Date: dateStr(r["Label 1 date"]),
+          label2: str(r["Label 2"]),
+          label2Date: dateStr(r["Label 2 date"]),
+          sourceRow: str(r["Source row"])
+        };
+      }).filter(function (r) { return r.branch !== "" && r.gate !== ""; });
 
       var sumById = {};
       summaryRows.forEach(function (r) { var id = str(r["Site ID"]); if (id !== "") sumById[id] = r; });
@@ -4803,6 +5050,7 @@
         sites: sites,
         pipeline: [],
         roadmapSites: roadmap,
+        forecastRows: forecastRows,
         dorCriteria: settings.dorCriteria || [],
         slaConfig: settings.slaConfig || {},
         timeplans: settings.timeplans || { retailTotalBadge: "", hubTotalBadge: "", retailPhases: [], hubPhases: [] }
@@ -4836,10 +5084,14 @@
     }
 
     function boot() {
-      Promise.all([loadTab("sitesNew"), loadTab("calc"), loadTab("summary"), loadTab("roadmap"), loadTab("settings")])
+      var forecastLoad = loadTab("forecast").catch(function (err) {
+        console.warn("[data] Forecast tab did not load (" + err.message + "). The Forecast view will be empty.");
+        return { text: "", source: "missing", url: "" };
+      });
+      Promise.all([loadTab("sitesNew"), loadTab("calc"), loadTab("summary"), loadTab("roadmap"), loadTab("settings"), forecastLoad])
         .then(function (res) {
-          window.__BAKED_STATE__ = buildState(res[0].text, res[1].text, res[2].text, res[3].text, res[4].text);
-          window.__DATA_SOURCES__ = { sitesNew: res[0].source, calc: res[1].source, summary: res[2].source, roadmap: res[3].source, settings: res[4].source };
+          window.__BAKED_STATE__ = buildState(res[0].text, res[1].text, res[2].text, res[3].text, res[4].text, res[5].text);
+          window.__DATA_SOURCES__ = { sitesNew: res[0].source, calc: res[1].source, summary: res[2].source, roadmap: res[3].source, settings: res[4].source, forecast: res[5].source };
           if (typeof window.__bootDashboard === "function") window.__bootDashboard();
         })
         .catch(function (err) {
@@ -4847,7 +5099,7 @@
           window.__BAKED_STATE__ = {
             reportDate: "", dashboardTitle: "", dashboardSubtitle: "", todayWeekIndex: 0,
             readOnlyMode: true,
-            sites: [], pipeline: [], roadmapSites: [], dorCriteria: [], slaConfig: {},
+            sites: [], pipeline: [], roadmapSites: [], forecastRows: [], dorCriteria: [], slaConfig: {},
             timeplans: { retailTotalBadge: "", hubTotalBadge: "", retailPhases: [], hubPhases: [] }
           };
           if (typeof window.__bootDashboard === "function") window.__bootDashboard();
