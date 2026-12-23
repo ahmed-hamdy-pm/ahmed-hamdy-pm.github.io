@@ -1,5 +1,5 @@
 {
-  "build": 202612231425,
-  "built_at": "2026-12-23T16:25:00+02:00",
-  "note": "Forecast Roadmap view: his roadmap read from the new Forecast tab, baseline / actual / forecast kept apart, a future-dated actual shown as forecast"
+  "build": 202612231435,
+  "built_at": "2026-12-23T16:35:00+02:00",
+  "note": "Forecast Roadmap: roadmap on a pinned month/week time axis with S.O.S. dates and budget marks on separate bands, gate names written out (CSO Contract Sign Off, SOS Start of Sales)"
 }

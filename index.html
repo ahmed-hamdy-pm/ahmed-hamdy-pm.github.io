@@ -56,7 +56,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612231425;
+    window.DASHBOARD_BUILD = 202612231435;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -774,13 +774,34 @@
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-[#0F172A]">Forecast Roadmap — baseline, actual and forecast by branch</h2>
-            <p class="text-xs text-slate-500 mt-1 max-w-3xl">The gates the roadmap draws — Scouting, CSO, SOS and Budget — with baseline, actual and forecast kept apart where the roadmap marks them, and a single reading where it does not. A branch with no baseline or forecast marking is complete as it stands and is not flagged.</p>
+            <p class="text-xs text-slate-500 mt-1 max-w-3xl">The gates the roadmap draws: Scouting, CSO (Contract Sign Off), SOS (Start of Sales) and Budget. Baseline, actual and forecast stay apart where the roadmap marks them, and a single reading stands where it does not. A branch with no baseline or forecast marking is complete as it stands and is not flagged.</p>
           </div>
           <span id="forecastBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0 branches</span>
         </div>
         <div id="forecastSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4"></div>
       </div>
       <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div class="px-5 pt-4 pb-3 flex flex-col lg:flex-row lg:items-start justify-between gap-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm font-extrabold text-[#0F172A]">Roadmap on a time axis</h2>
+            <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">Months above weeks, one row per branch. The month and week header stays pinned while you scroll the branches. Baseline, actual and forecast are drawn as separate bars on the same axis. Scouting and CSO (Contract Sign Off) are the two bars; the diamond is the SOS (Start of Sales) date the roadmap writes.</p>
+          </div>
+          <div id="forecastLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10px] font-semibold text-slate-600 shrink-0"></div>
+        </div>
+        <div class="overflow-auto" id="forecastTimelineScroll" style="max-height:74vh">
+          <table class="text-left border-separate border-spacing-0 select-none" id="forecastTimeline" style="table-layout:fixed;width:1748px">
+            <thead id="forecastTimelineHead"></thead>
+            <tbody id="forecastTimelineBody"></tbody>
+          </table>
+        </div>
+        <p class="px-5 py-3 border-t border-slate-100 text-[11px] text-slate-500">Contract Sign Off opens the stretch that runs to Start of Sales, and that is where engineering design, fit-out and the rest of the delivery sit.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+        <div class="px-5 pt-4 pb-3 border-b border-slate-100">
+          <h2 class="text-sm font-extrabold text-[#0F172A]">Gate detail — the written dates behind each bar</h2>
+          <p class="text-xs text-slate-500 mt-0.5">The same rows as the axis above, with the dates the roadmap writes on each gate, the budget date, and the S.O.S. target kept apart from the S.O.S. reading.</p>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -789,8 +810,8 @@
                 <th class="py-3 px-3">Branch</th>
                 <th class="py-3 px-3">Format</th>
                 <th class="py-3 px-3 min-w-[190px]">Scouting</th>
-                <th class="py-3 px-3 min-w-[190px]">CSO</th>
-                <th class="py-3 px-3 min-w-[170px]">SOS</th>
+                <th class="py-3 px-3 min-w-[190px]">CSO<br><span class="text-[9px] font-semibold normal-case tracking-normal text-slate-400">Contract Sign Off</span></th>
+                <th class="py-3 px-3 min-w-[170px]">SOS<br><span class="text-[9px] font-semibold normal-case tracking-normal text-slate-400">Start of Sales</span></th>
                 <th class="py-3 pl-3 pr-5 min-w-[140px]">Budget</th>
               </tr>
             </thead>
@@ -2126,6 +2147,12 @@
         });
       }).length;
 
+      try {
+        renderForecastTimeline(branches);
+        const lg = document.getElementById("forecastLegend");
+        if (lg) lg.innerHTML = forecastLegendHtml();
+      } catch (e) { console.error("[forecast timeline]", e); }
+
       const sum = document.getElementById("forecastSummary");
       if (sum) {
         const cards = [
@@ -2160,6 +2187,201 @@
           '<td class="py-3 pl-3 pr-5">' + forecastBudgetHtml(b) + '</td>' +
           '</tr>';
       }).join("");
+    }
+
+    /* =====================================================================
+       FORECAST TIMELINE — the same roadmap on a time axis.
+       Months above weeks, one row per branch, the month/week header pinned
+       while the body scrolls. Baseline, actual and forecast are drawn apart.
+       ===================================================================== */
+    const FORECAST_MONTHS = [
+      ["Sep", 2026, 9], ["Oct", 2026, 10], ["Nov", 2026, 11], ["Dec", 2026, 12],
+      ["Jan", 2027, 1], ["Feb", 2027, 2], ["Mar", 2027, 3], ["Apr", 2027, 4],
+      ["May", 2027, 5], ["Jun", 2027, 6]
+    ];
+    const FORECAST_WEEK_COUNT = FORECAST_MONTHS.length * 4;
+
+    function forecastTwo(n) { return (n < 10 ? "0" : "") + n; }
+
+    /* The absolute week column a date sits in, on the 1st / 8th / 15th / 22nd
+       grid the roadmap itself draws. */
+    function forecastWeekIndex(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      let mi = -1;
+      for (let i = 0; i < FORECAST_MONTHS.length; i++) {
+        if (FORECAST_MONTHS[i][1] === y && FORECAST_MONTHS[i][2] === mo) { mi = i; break; }
+      }
+      if (mi < 0) return (y * 12 + mo) < (2026 * 12 + 9) ? 0 : FORECAST_WEEK_COUNT - 1;
+      const wn = d <= 7 ? 1 : d <= 14 ? 2 : d <= 21 ? 3 : 4;
+      return mi * 4 + (wn - 1);
+    }
+
+    const FORECAST_LANE_Y = { "Scouting": 5, "CSO": 25 };
+    const FORECAST_LANE_H = 15;
+
+    function forecastBarStyle(gate, variant, fromIso, toIso) {
+      const a = forecastWeekIndex(fromIso), b = forecastWeekIndex(toIso || fromIso);
+      if (a === null || b === null) return "";
+      const left = (Math.min(a, b) / FORECAST_WEEK_COUNT) * 100;
+      const width = ((Math.abs(b - a) + 1) / FORECAST_WEEK_COUNT) * 100;
+      const dark = gate === "Scouting" ? "#1E3A8A" : "#B45309";
+      const light = gate === "Scouting" ? "#BFDBFE" : "#FDE68A";
+      let bg = dark, color = "#fff", border = "none";
+      if (variant === "Baseline") { bg = light; color = "#0F172A"; border = "1px solid " + dark; }
+      if (variant === "Forecast") { bg = dark; color = "#fff"; border = "none"; }
+      return "left:" + left + "%;width:" + width + "%;background:" + bg + ";color:" + color + ";border:" + border + ";";
+    }
+
+    function forecastHatch(gate, variant) {
+      if (variant !== "Forecast") return "";
+      return "background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px);";
+    }
+
+    function forecastTimelineRow(branch, rowNum) {
+      const track = [];
+      const lanes = { "Scouting": [], "CSO": [] };
+      ["Scouting", "CSO"].forEach(function (gate) {
+        (branch.gates[gate] || []).forEach(function (r) {
+          if (!r.from && !r.to) return;
+          lanes[gate].push(r);
+        });
+      });
+
+      const laneHtml = Object.keys(lanes).map(function (gate) {
+        const rows = lanes[gate];
+        if (!rows.length) return "";
+        const stacked = rows.length > 1;
+        return rows.map(function (r, i) {
+          const y = FORECAST_LANE_Y[gate] + (stacked ? i * 8 : 2);
+          const h = stacked ? 7 : 11;
+          const style = forecastBarStyle(gate, forecastShownVariant(r), r.from, r.to);
+          if (!style) return "";
+          const label = gate === "Scouting" ? "Scouting" : "CSO (Contract Sign Off)";
+          return '<div class="absolute rounded-[3px] overflow-hidden flex items-center px-1 text-[8.5px] font-bold whitespace-nowrap" ' +
+            'style="top:' + y + 'px;height:' + h + 'px;' + style + forecastHatch(gate, forecastShownVariant(r)) + '" ' +
+            'title="' + escHtml(label + " · " + forecastShownVariant(r) + " · " + (r.from ? formatShortDate(r.from) : "?") + " to " + (r.to ? formatShortDate(r.to) : "?")) + '">' +
+            '</div>';
+        }).join("");
+      }).join("");
+
+      /* S.O.S. diamonds: the written date the file carries, placed on its own week. */
+      const sosHtml = (branch.gates["SOS"] || []).map(function (r) {
+        const iso = r.label1Date || r.label2Date;
+        const idx = forecastWeekIndex(iso);
+        if (idx === null) return "";
+        const written = forecastWrittenDates(r);
+        const text = written.length ? written[0] : "";
+        const left = ((idx + 0.5) / FORECAST_WEEK_COUNT) * 100;
+        const isForecast = forecastShownVariant(r) === "Forecast";
+        const cls = isForecast ? "bg-amber-600" : "bg-emerald-600";
+        return '<div class="absolute" style="left:' + left + '%;top:43px;transform:translateX(-50%)">' +
+          '<span class="block w-2 h-2 rotate-45 ' + cls + '"></span></div>' +
+          (text ? '<div class="absolute" style="left:' + left + '%;top:41px;margin-left:7px">' +
+            '<span class="text-[8.5px] font-bold text-slate-600 whitespace-nowrap">' + escHtml(text) + '</span></div>' : '');
+      }).join("");
+
+      const budgetIso = (branch.gates["CSO"] || []).concat(branch.gates["SOS"] || []).map(forecastBudgetDate).filter(Boolean)[0];
+      const budgetHtml = budgetIso ? (function () {
+        const idx = forecastWeekIndex(budgetIso);
+        if (idx === null) return "";
+        const left = ((idx + 0.5) / FORECAST_WEEK_COUNT) * 100;
+        return '<div class="absolute" style="left:' + left + '%;top:58px;transform:translateX(-50%)" title="Budget ' + escHtml(formatDisplayDate(budgetIso)) + '">' +
+          '<span class="block w-2 h-2 bg-[#0F172A] rounded-[1px]"></span></div>';
+      })() : "";
+
+      const todayIdx = forecastWeekIndex(forecastTodayIso());
+      const todayLine = todayIdx === null ? "" :
+        '<div class="absolute top-0 bottom-0 w-px bg-rose-500/70" style="left:' + (((todayIdx + 0.5) / FORECAST_WEEK_COUNT) * 100) + '%"></div>';
+
+      return '<tr class="hover:bg-slate-50/70">' +
+        '<td class="sticky left-0 z-20 bg-white py-2 pl-3 pr-1 text-[10px] font-bold text-slate-400 border-b border-r border-slate-200">' + rowNum + '</td>' +
+        '<td class="sticky left-[28px] z-20 bg-white py-2 px-2 text-[11px] font-extrabold text-[#0F172A] border-b border-r border-slate-200">' + escHtml(branch.branch) + '</td>' +
+        '<td class="sticky left-[196px] z-20 bg-white py-2 px-2 border-b border-r border-slate-200">' +
+          '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-700 border border-slate-200">' +
+          (String(branch.format || "").toLowerCase().indexOf("hub") >= 0 ? "Dark Hub" : "Retail Shop") + '</span></td>' +
+        '<td class="sticky left-[284px] z-20 bg-white py-2 px-2 text-[10px] font-bold text-slate-700 border-b border-r-2 border-slate-300 shadow-[4px_0_6px_-4px_rgba(15,23,42,.35)]">' +
+          escHtml(forecastTargetLabel(branch)) + '</td>' +
+        '<td colspan="' + FORECAST_WEEK_COUNT + '" class="p-0 border-b border-slate-200">' +
+          '<div class="relative h-[70px] forecast-track">' + todayLine + laneHtml + budgetHtml + sosHtml + '</div>' +
+        '</td></tr>';
+    }
+
+    function forecastTargetLabel(branch) {
+      const rows = branch.gates["SOS"] || [];
+      const targets = [];
+      rows.forEach(function (r) {
+        const written = forecastWrittenDates(r);
+        const t = written.length > 1 ? written[1] : (written[0] || "");
+        if (t && targets.indexOf(t) < 0) targets.push(t);
+      });
+      return targets.length ? targets[0] : "—";
+    }
+
+    function renderForecastTimeline(branches) {
+      const head = document.getElementById("forecastTimelineHead");
+      const body = document.getElementById("forecastTimelineBody");
+      if (!head || !body) return;
+
+      const todayIdx = forecastWeekIndex(forecastTodayIso());
+
+      const monthCells = FORECAST_MONTHS.map(function (mo, i) {
+        const label = mo[0] + " " + mo[1];
+        const isNow = todayIdx !== null && Math.floor(todayIdx / 4) === i;
+        return '<th colspan="4" style="height:28px" class="sticky top-0 z-30 px-2 py-0 text-center text-[10px] font-extrabold uppercase tracking-wider border-b border-r border-slate-700 ' +
+          (i % 2 === 0 ? 'bg-slate-900' : 'bg-slate-800') + '">' + label +
+          (isNow ? ' <span class="ml-1 px-1 py-0.5 rounded bg-rose-600 text-white text-[8px] font-extrabold">NOW</span>' : '') + '</th>';
+      }).join("");
+
+      const weekCells = [];
+      FORECAST_MONTHS.forEach(function (mo, mi) {
+        for (let w = 1; w <= 4; w++) {
+          const idx = mi * 4 + (w - 1);
+          const isToday = idx === todayIdx;
+          weekCells.push('<th style="top:28px" class="sticky z-20 py-1 text-center text-[9px] font-bold border-r ' +
+            (w === 4 ? 'border-slate-300' : 'border-slate-200/70') + ' ' +
+            (isToday ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500') + '">W' + w + '</th>');
+        }
+      });
+
+      head.innerHTML =
+        '<tr class="text-white">' +
+        '<th rowspan="2" style="height:28px" class="sticky left-0 top-0 z-40 bg-[#0F172A] py-2 pl-3 pr-1 text-[10px] font-bold border-r border-slate-700">#</th>' +
+        '<th rowspan="2" class="sticky left-[28px] top-0 z-40 bg-[#0F172A] py-2 px-2 text-[10px] font-bold border-r border-slate-700 w-[168px]">Branch Name</th>' +
+        '<th rowspan="2" class="sticky left-[196px] top-0 z-40 bg-[#0F172A] py-2 px-2 text-[10px] font-bold border-r border-slate-700 w-[88px]">Format</th>' +
+        '<th rowspan="2" class="sticky left-[284px] top-0 z-40 bg-[#0F172A] py-2 px-2 text-[10px] font-bold leading-tight border-r-2 border-slate-600 shadow-[4px_0_6px_-4px_rgba(0,0,0,.5)] w-[104px]">Target SOS<br><span class="text-[8px] font-semibold text-slate-300">Start of Sales</span></th>' +
+        monthCells + '</tr>' +
+        '<tr>' + weekCells.join("") + '</tr>';
+
+      body.innerHTML = branches.length
+        ? branches.map(function (b, i) { return forecastTimelineRow(b, i + 1); }).join("")
+        : '<tr><td colspan="4" class="py-8 text-center text-slate-500">The Forecast tab has no rows yet.</td></tr>';
+    }
+
+    function forecastLegendHtml() {
+      const chip = function (style, label) {
+        return '<span class="inline-flex items-center gap-1"><span class="inline-block w-3.5 h-2.5 rounded-sm" style="' + style + '"></span>' + label + '</span>';
+      };
+      const row = function (title, body) {
+        return '<div class="flex items-center gap-2"><span class="text-[10px] font-extrabold text-[#0F172A] whitespace-nowrap">' + title + '</span>' + body + '</div>';
+      };
+      return '<div class="flex flex-col gap-1">' +
+        row("Scouting", [
+          chip("background:#BFDBFE;border:1px solid #1E3A8A", "baseline"),
+          chip("background:#1E3A8A", "actual"),
+          chip("background:#1E3A8A;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)", "forecast")
+        ].join("")) +
+        row("CSO - Contract Sign Off", [
+          chip("background:#FDE68A;border:1px solid #B45309", "baseline"),
+          chip("background:#B45309", "actual / forecast")
+        ].join("")) +
+        '<div class="flex flex-wrap items-center gap-x-3 gap-y-1">' +
+          '<span class="inline-flex items-center gap-1"><span class="inline-block w-2 h-2 rotate-45 bg-emerald-600"></span>SOS - Start of Sales</span>' +
+          '<span class="inline-flex items-center gap-1"><span class="inline-block w-1.5 h-3 bg-[#0F172A] rounded-sm"></span>Budget</span>' +
+          '<span class="inline-flex items-center gap-1"><span class="inline-block w-px h-3 bg-rose-500"></span>Today</span>' +
+        '</div>' +
+      '</div>';
     }
 
     function switchTab(tabName) {
