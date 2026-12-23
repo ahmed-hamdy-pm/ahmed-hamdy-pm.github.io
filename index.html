@@ -35,7 +35,9 @@
   <script>
     window.DATA_SOURCE_CONFIG = {
       sheet: {
-        sites:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?single=true&output=csv&gid=0",   /* <- Google Sheet "Sites" tab, published as CSV */
+        sitesNew: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=2123712731&single=true&output=csv",   /* <- Sheet "Sites_New": what he types */
+        calc:     "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=1183432997&single=true&output=csv",   /* <- Sheet "Calc": per-phase model and as-planned block */
+        summary:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?gid=1052793604&single=true&output=csv",   /* <- Sheet "Summary": the readings the page displays */
         roadmap:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?single=true&output=csv&gid=2029123488",   /* <- Google Sheet "Roadmap" tab, published as CSV */
         settings: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSJd635JxFO_wpfmqsfJlx9K4-sUlmnU4GRu9zu4b9qEeZglBVdh_ilVdt9Qt0wssN58sTxre_gApA4/pub?single=true&output=csv&gid=53507320"    /* <- Google Sheet "Settings" tab, published as CSV */
       },
@@ -53,7 +55,7 @@
        in the browser is older than the copy on the server.
        ===================================================================== -->
   <script>
-    window.DASHBOARD_BUILD = 202612221755;
+    window.DASHBOARD_BUILD = 202612231215;
   </script>
   <script>
     /* GitHub Pages tells the browser to keep index.html for 10 minutes, so a
@@ -566,6 +568,7 @@
               <button onclick="setFilter('status', 'At Risk')" data-filter-status="At Risk" class="sts-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">At Risk</button>
               <button onclick="setFilter('status', 'Delayed')" data-filter-status="Delayed" class="sts-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Delayed</button>
               <button onclick="setFilter('status', 'Not Started')" data-filter-status="Not Started" class="sts-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200">Not Started</button>
+              <button onclick="setFilter('status', 'No Branch Yet')" data-filter-status="No Branch Yet" class="sts-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">No Branch Yet</button>
             </div>
           </div>
 
@@ -603,7 +606,7 @@
               <h2 class="text-sm font-bold text-[#0F172A]">Stage Gate &amp; Health Breakdown</h2>
               <span class="text-[11px] font-medium text-slate-400">Every branch, one stage</span>
             </div>
-            <p class="text-xs text-slate-500 mb-5">Whole portfolio (6 active sites + the 2027 plan) across the delivery funnel &amp; health status</p>
+            <p class="text-xs text-slate-500 mb-5">Whole portfolio across the delivery funnel &amp; execution health</p>
             <div id="stageChartContainer" class="space-y-4">
               <!-- Rendered dynamically -->
             </div>
@@ -613,6 +616,7 @@
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#D97706]"></span> At Risk</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#DC2626]"></span> Delayed</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-slate-400"></span> Not started (pipeline)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-400"></span> No branch yet</span>
           </div>
         </div>
 
@@ -640,10 +644,10 @@
         <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-base font-bold text-[#0F172A]">Active Sites — DOR Cleared &amp; Contract Signed</h2>
+              <h2 class="text-base font-bold text-[#0F172A]">Named branches — where each one stands</h2>
               <span id="activeCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">6 sites</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Click any site row to inspect milestone dates, DOR checklist, risk notes and, where available, the signed contract and fact sheet.</p>
+            <p class="text-xs text-slate-500 mt-1">Every figure here is read from the Sheet: Target, Projected and Baseline are three separate dates, the slip names the phase that drove it, and execution and opening are two separate readings. Click a row for the phase-by-phase detail.</p>
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-500">
             <span id="tableShowingCount" class="font-semibold text-slate-700">Showing 6 of 6 sites</span>
@@ -660,9 +664,9 @@
                 <th class="py-3 px-3 min-w-[200px]">Stage Progression</th>
                 <th class="py-3 px-3">DOR Artifacts</th>
                 <th class="py-3 px-3">Current Stage</th>
-                <th class="py-3 px-3">Target S.O.S.</th>
-                <th class="py-3 px-3">Days Rem.</th>
-                <th class="py-3 px-3">Overall Status</th>
+                <th class="py-3 px-3 whitespace-nowrap">S.O.S. — Target / Projected / Baseline</th>
+                <th class="py-3 px-3 whitespace-nowrap">Slip &amp; days</th>
+                <th class="py-3 px-3 whitespace-nowrap">Execution / Opening</th>
                 <th class="py-3 pl-3 pr-5">Action Owner</th>
               </tr>
             </thead>
@@ -682,10 +686,10 @@
           <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base font-bold text-[#0F172A]">2027 Expansion Plan — Pipeline &amp; Recently Opened</h2>
+                <h2 class="text-base font-bold text-[#0F172A]">2027 Expansion Plan — Unnamed branches</h2>
                 <span id="pipelineCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">10 branches</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">The rest of the 2027 plan: branches in scouting, not yet started, and any already open. Only the six active sites above have a DOR package, a signed contract and documents.</p>
+              <p class="text-xs text-slate-500 mt-1">The branches above are the named ones. These five carry no name yet, so they show the projection only: no slip and no status until a site is chosen.</p>
             </div>
             <div class="flex items-center gap-2 text-xs text-slate-500 shrink-0">
               <span id="pipelineShowingCount" class="font-semibold text-slate-700">Showing 10 of 10</span>
@@ -1195,6 +1199,7 @@
     PIPELINE_SPEC.shopRunway = PIPELINE_SPEC.shopScout + PIPELINE_SPEC.shopDesign + PIPELINE_SPEC.shopFitout;
     PIPELINE_SPEC.hubRunway = PIPELINE_SPEC.hubScout + PIPELINE_SPEC.hubFinishing;
 
+
     const INITIAL_SLA_CONFIG = {};
     const INITIAL_DOR_CRITERIA = [];
     const INITIAL_TIMEPLANS = { retailTotalBadge: "", hubTotalBadge: "", retailPhases: [], hubPhases: [] };
@@ -1532,6 +1537,15 @@
       return n === null ? 0 : n;
     }
 
+    /* A branch that still carries a "New <number>" name and is still in
+       scouting has no site behind it yet: there is nothing to be late against,
+       so it carries no slip and no status badge until scouting closes. */
+    function hasNoBranchYet(site) {
+      const name = String(site.name || "").trim();
+      const phase = String(site.phase || "").trim();
+      return /^new\s*\d+$/i.test(name) && phase === "Scouting";
+    }
+
     /* The projection, from the strongest evidence the Sheet carries:
        an actual S.O.S., then the current phase's actual start, then the last
        completed phase's actual end, then the planned dates. A delay is only
@@ -1547,10 +1561,35 @@
       const idx = chain.map(function (p) { return p.label; }).indexOf(phase);
       if (idx < 0) {
         const fixed = phase === "Opened" ? "Operating" : phase;
-        return { status: override || fixed, slip: null, projectedSos: "", evidence: "", basis: "fixed", overridden: !!override };
+        return { status: override || fixed, slip: null, projectedSos: "", evidence: "", basis: "fixed", overridden: !!override, noBranch: false };
       }
       const cur = chain[idx];
-      const afterDays = chain.slice(idx + 1).reduce(function (a, p) { return a + phaseDuration(p); }, 0);
+      let slid = false;
+
+      /* Walk the rest of the chain from a given point. A phase starts at the
+         later of the previous phase's end and its own planned start, so an
+         early finish cannot pull the rest of the chain earlier than the plan
+         allows. firstIsStart is used when the starting point IS the phase's
+         actual start, which is a fact rather than a plan date. */
+      function chainEnd(fromIndex, startIso, firstIsStart) {
+        let t = startIso;
+        for (let j = fromIndex; j < chain.length; j++) {
+          const p = chain[j];
+          const dur = phaseDuration(p);
+          const st = (firstIsStart && j === fromIndex) ? t
+            : ((p.ps && dateVal(p.ps) > dateVal(t)) ? p.ps : t);
+          t = isoAddDays(st, dur);
+          /* The phase the branch is sitting in is still open. Its effective
+             close is the later of its own end and today: once that end has
+             passed the estimate keeps moving, and while it is still ahead the
+             estimate holds on the plan instead of sliding every day. */
+          if (j === idx && dateVal(t) < dateVal(LOAD_DATE_ISO)) {
+            t = LOAD_DATE_ISO;
+            slid = true;
+          }
+        }
+        return t;
+      }
 
       /* The duration model: the current phase's actual start plus the planned
          durations left to run, or the chain from the last completed phase, or
@@ -1558,25 +1597,26 @@
          the page can show it beside an informed forecast. */
       let modelSos = "", modelBasis = "", modelEvidence = "";
       if (site.phaseActualStart) {
-        modelSos = isoAddDays(site.phaseActualStart, phaseDuration(cur) + afterDays);
+        modelSos = chainEnd(idx, site.phaseActualStart, true);
         modelBasis = "phase-start";
         modelEvidence = phase.toLowerCase() + " started " + formatDisplayDate(site.phaseActualStart);
       } else {
         const done = chain.slice(0, idx + 1).filter(function (p) { return p.actualEnd; });
         if (done.length) {
           const last = done.reduce(function (a, b) { return dateVal(b.actualEnd) > dateVal(a.actualEnd) ? b : a; });
-          const rest = chain.slice(chain.indexOf(last) + 1).reduce(function (a, p) { return a + phaseDuration(p); }, 0);
-          modelSos = isoAddDays(last.actualEnd, rest);
+          modelSos = chainEnd(chain.indexOf(last) + 1, last.actualEnd, false);
           modelBasis = "chain";
           modelEvidence = "the last actual end, " + last.label.toLowerCase() + " " + formatDisplayDate(last.actualEnd);
         } else {
           const late = cur.pe && computeDaysBetween(cur.pe, LOAD_DATE_ISO) > 0;
           const base = late ? LOAD_DATE_ISO : cur.pe;
-          modelSos = isoAddDays(base, afterDays);
+          if (late) slid = true;
+          modelSos = chainEnd(idx + 1, base, false);
           modelBasis = "fallback";
           modelEvidence = "no actuals yet, the planned dates from " + phase.toLowerCase();
         }
       }
+      if (slid) modelEvidence += ", with that phase still open past its own end, so the estimate moves with today";
 
       /* A recorded actual S.O.S. beats everything. A team forecast beats the
          duration model, because it is the informed number. */
@@ -1590,11 +1630,13 @@
         basis = "team-forecast";
         evidence = "the team forecast " + formatDisplayDate(site.teamForecastSos);
       }
-      const slip = (site.targetSos && projectedSos) ? computeDaysBetween(site.targetSos, projectedSos) : null;
+      const noBranch = hasNoBranchYet(site);
+      const slip = (noBranch || !(site.targetSos && projectedSos)) ? null : computeDaysBetween(site.targetSos, projectedSos);
       let status = slip === null ? "" : (slip <= 0 ? "On Track" : (slip <= 7 ? "At Risk" : "Delayed"));
+      if (noBranch) status = "No Branch Yet";
       if (override) status = override;
       return { status: status, slip: slip, projectedSos: projectedSos, modelSos: modelSos,
-               evidence: evidence, basis: basis, overridden: !!override };
+               evidence: evidence, basis: basis, overridden: !!override, noBranch: noBranch };
     }
 
     function calculateSiteSLA(site) {
@@ -1613,7 +1655,8 @@
       const plan = projectPhasePlan(site);
       if (plan) {
         return { status: plan.status, daysTillSos, opensOn, slip: plan.slip, overridden: plan.overridden,
-                 projectedSos: plan.projectedSos, modelSos: plan.modelSos, evidence: plan.evidence, basis: plan.basis };
+                 projectedSos: plan.projectedSos, modelSos: plan.modelSos, evidence: plan.evidence, basis: plan.basis,
+                 noBranch: !!plan.noBranch };
       }
 
       if (!site.autoSla) {
@@ -1650,67 +1693,40 @@
       return { status: "On Track", daysTillSos, opensOn };
     }
 
-    function getActiveEnrichedSites() {
-      return state.sites.map(site => {
-        const sla = calculateSiteSLA(site);
-        const dorVarianceDays = computeDaysBetween(site.dorPlanned, site.dorActual);
-        const projSos = sla.projectedSos || site.estimatedSos || site.targetSos || "";
-        const projDays = projSos ? computeDaysBetween(LOAD_DATE_ISO, projSos) : sla.daysTillSos;
-        return {
-          ...site,
-          portfolioType: "active",
-          computedStatus: sla.status,
-          computedDaysTillSos: (sla.opensOn ? sla.daysTillSos : projDays),
-          sosDate: projSos,
-          sosIsProjected: !!(site.targetSos && projSos && projSos !== site.targetSos),
-          opensOn: sla.opensOn || "",
-          slipDays: (sla.slip === undefined ? null : sla.slip),
-          statusOverridden: !!sla.overridden,
-          estimatedSos: sla.projectedSos || site.estimatedSos,
-          modelSos: sla.modelSos || "",
-          sosEvidence: sla.evidence || "",
-          sosBasis: sla.basis || "",
-          dorVarianceDays,
-          planContractSignOff: site.contractSignOff || "",
-          planningNotes: site.notes || "",
-          fileStatus: site.fileStatus || "",
-          contractUrl: safeDocUrl(site.contractUrl || site.contractLink),
-          factSheetUrl: safeDocUrl(site.factSheetUrl || site.factSheetLink)
-        };
+    /* The page displays what the Sheet computed. Nothing here recomputes a
+       projection, a slip or a status: Summary is the single source for those,
+       and Calc is the source for phase execution. */
+    function execStatusOf(site) {
+      if (!site.chosen) return "Not started";
+      if (site.sheetStatus === "Operating") return "Operating";
+      var cur = site.currentPhase;
+      if (!cur || !cur.start) return "Not started";
+      var v = cur.variance;
+      if (v === null || v === undefined || v <= 0) return "On Track";
+      var buffer = Number((state.slaConfig && state.slaConfig.atRiskBufferDays) || 7);
+      return v <= buffer ? "At Risk" : "Delayed";
+    }
+
+    function enrichSite(site) {
+      return Object.assign({}, site, {
+        portfolioType: site.chosen ? "active" : "pipeline",
+        computedStatus: site.sheetStatus || "",
+        execStatus: execStatusOf(site),
+        computedDaysTillSos: site.daysRemaining,
+        sosDate: site.estimatedSos || site.targetSos || "",
+        slipDays: site.sheetSlip,
+        noBranch: !site.chosen,
+        contractUrl: "",
+        factSheetUrl: ""
       });
     }
 
+    function getActiveEnrichedSites() {
+      return state.sites.filter(function (s) { return s.chosen; }).map(enrichSite);
+    }
+
     function getPipelineEnrichedSites() {
-      const activeNames = {};
-      state.sites.forEach(s => { activeNames[normBranchName(s.name)] = true; });
-      return state.pipeline
-        .filter(p => !activeNames[normBranchName(p.name)])
-        .map(p => {
-          const opensOn = openingDateIfFuture(p);
-          const plan = projectPhasePlan(p);
-          const rawStatus = plan ? plan.status : (p.overallStatus || "");
-          const planStatus = (opensOn && rawStatus === "Operating") ? "On Track" : rawStatus;
-          const projSos = (plan && plan.projectedSos) || p.estimatedSos || p.targetSos || "";
-          const days = opensOn ? computeDaysBetween(LOAD_DATE_ISO, opensOn) : (planStatus === "Operating" ? 0 : (projSos ? computeDaysBetween(LOAD_DATE_ISO, projSos) : computeDaysBetween(LOAD_DATE_ISO, p.targetSos)));
-          return {
-            ...p,
-            planStatus: planStatus,
-            portfolioType: "pipeline",
-            computedStatus: planStatus,
-            computedDaysTillSos: days,
-            sosDate: projSos,
-            sosIsProjected: !!(p.targetSos && projSos && projSos !== p.targetSos),
-            opensOn: opensOn,
-            slipDays: plan ? plan.slip : null,
-            statusOverridden: !!(plan && plan.overridden),
-            estimatedSos: (plan && plan.projectedSos) || p.estimatedSos,
-            modelSos: (plan && plan.modelSos) || "",
-            sosEvidence: (plan && plan.evidence) || "",
-            sosBasis: (plan && plan.basis) || "",
-            contractUrl: safeDocUrl(p.contractUrl),
-            factSheetUrl: safeDocUrl(p.factSheetUrl)
-          };
-        });
+      return state.sites.filter(function (s) { return !s.chosen; }).map(enrichSite);
     }
 
     // Active sites first, then the rest of the 2027 plan.
@@ -1974,7 +1990,8 @@
         "On Track": "bg-teal-600 text-white border border-teal-600",
         "At Risk": "bg-amber-500 text-white border border-amber-500",
         "Delayed": "bg-rose-600 text-white border border-rose-600",
-        "Not Started": "bg-slate-500 text-white border border-slate-500"
+        "Not Started": "bg-slate-500 text-white border border-slate-500",
+        "No Branch Yet": "bg-indigo-600 text-white border border-indigo-600"
       };
       const statusDefaultClasses = {
         "All": "bg-slate-100 text-slate-700 hover:bg-slate-200",
@@ -1982,7 +1999,8 @@
         "On Track": "bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100",
         "At Risk": "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100",
         "Delayed": "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100",
-        "Not Started": "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+        "Not Started": "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100",
+        "No Branch Yet": "bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100"
       };
 
       document.querySelectorAll(".sts-pill").forEach(btn => {
@@ -2011,14 +2029,16 @@
         "On Track": "bg-teal-100 text-teal-800 border-teal-200",
         "At Risk": "bg-amber-100 text-amber-800 border-amber-200",
         "Delayed": "bg-rose-100 text-rose-800 border-rose-200",
-        "Not Started": "bg-slate-100 text-slate-700 border-slate-300"
+        "Not Started": "bg-slate-100 text-slate-700 border-slate-300",
+        "No Branch Yet": "bg-indigo-100 text-indigo-800 border-indigo-200"
       };
       const dotMap = {
         "Operating": "bg-emerald-500",
         "On Track": "bg-teal-500",
         "At Risk": "bg-amber-500",
         "Delayed": "bg-rose-500",
-        "Not Started": "bg-slate-400"
+        "Not Started": "bg-slate-400",
+        "No Branch Yet": "bg-indigo-500"
       };
       const cls = map[status] || "bg-slate-100 text-slate-800 border-slate-200";
       const dot = dotMap[status] || "bg-slate-500";
@@ -2044,6 +2064,14 @@
       const delayedActive = active.filter(s => s.computedStatus === "Delayed").length;
       const pipelineAtRisk = pipeline.filter(s => s.computedStatus === "At Risk");
       const pipelineNotStarted = pipeline.filter(s => s.computedStatus === "Not Started");
+      const nextOpening = (function () {
+        const rows = active
+          .filter(s => s.computedStatus !== "Operating" && s.estimatedSos)
+          .map(s => ({ name: s.name, date: s.estimatedSos, days: computeDaysBetween(LOAD_DATE_ISO, s.estimatedSos) }))
+          .filter(r => r.days !== null);
+        rows.sort((a, b) => a.days - b.days);
+        return rows[0] || null;
+      })();
       const nextPipelineDays = pipelineAtRisk.length
         ? Math.min.apply(null, pipelineAtRisk.map(s => Number(s.computedDaysTillSos) || 0))
         : null;
@@ -2052,6 +2080,7 @@
       const clCount = active.filter(s => s.checklist).length;
       const ctCount = active.filter(s => s.contract).length;
       const dorPct = active.length > 0 ? Math.round(((fsCount + clCount + ctCount) / (active.length * 3)) * 100) : 0;
+      const dorBlocked = active.filter(s => !(s.factSheet && s.checklist && s.contract)).map(s => s.name);
 
       const activeBadge = document.getElementById("activeCountBadge");
       if (activeBadge) activeBadge.textContent = `${active.length} site${active.length === 1 ? '' : 's'}`;
@@ -2094,28 +2123,28 @@
           badgeCls: delayedActive > 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
         },
         {
-          label: "Pipeline At Risk",
-          value: pipelineAtRisk.length,
-          sub: pipelineAtRisk.length ? pipelineAtRisk.map(s => s.name).join(" • ") : "No pipeline branch flagged",
+          label: "Unnamed branches",
+          value: pipeline.length,
+          sub: pipeline.length ? pipeline.map(s => s.name + (s.estimatedSos ? " " + formatDisplayDate(s.estimatedSos) : "")).join(" • ") : "Every branch is named",
           accent: "border-l-4 border-l-amber-500",
-          badge: nextPipelineDays !== null ? `First in ${nextPipelineDays}d` : "Clear",
-          badgeCls: pipelineAtRisk.length ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"
+          badge: "projection only",
+          badgeCls: "bg-amber-50 text-amber-700"
         },
         {
-          label: "Pipeline Not Started",
-          value: pipelineNotStarted.length,
-          sub: pipelineNotStarted.length ? pipelineNotStarted.map(s => s.name).join(" • ") + (notStartedScoutStart ? " — scouting from " + formatDisplayDate(notStartedScoutStart) : "") : "All branches in scouting",
+          label: "Next opening",
+          value: nextOpening ? formatDisplayDate(nextOpening.date) : "—",
+          sub: nextOpening ? nextOpening.name + " — " + (nextOpening.days < 0 ? Math.abs(nextOpening.days) + (Math.abs(nextOpening.days) === 1 ? " day past" : " days past") : nextOpening.days + (nextOpening.days === 1 ? " day away" : " days away")) : "No named branch with a projection",
           accent: "border-l-4 border-l-slate-400",
-          badge: "Not scouting yet",
-          badgeCls: "bg-slate-100 text-slate-600"
+          badge: nextOpening && nextOpening.days < 0 ? "past" : "calendar",
+          badgeCls: nextOpening && nextOpening.days < 0 ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600"
         },
         {
-          label: "DOR Readiness (active)",
+          label: "DOR complete",
           value: `${dorPct}%`,
-          sub: `FS ${fsCount}/${active.length} • CL ${clCount}/${active.length} • CT ${ctCount}/${active.length}`,
+          sub: `${active.filter(s => s.factSheet && s.checklist && s.contract).length} of ${active.length} branches with all three artifacts (FS ${fsCount}/${active.length}, CL ${clCount}/${active.length}, CT ${ctCount}/${active.length})`,
           accent: "border-l-4 border-l-blue-600",
-          badge: "Governance",
-          badgeCls: "bg-blue-50 text-blue-700"
+          badge: dorBlocked.length ? `Blocked: ${dorBlocked[0]}` : "All clear",
+          badgeCls: dorBlocked.length ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
         }
       ];
 
@@ -2180,6 +2209,7 @@
         const amber = matched.filter(s => s.computedStatus === "At Risk").length;
         const red = matched.filter(s => s.computedStatus === "Delayed").length;
         const grey = matched.filter(s => s.computedStatus === "Not Started").length;
+        const nobranch = matched.filter(s => s.computedStatus === "No Branch Yet").length;
 
         const seg = (n, color, title) => n > 0
           ? `<div style="width:${(n / total) * 100}%" class="${color} h-full transition-all" title="${n} ${title}"></div>`
@@ -2196,6 +2226,7 @@
               ${seg(amber, "bg-[#D97706]", "At Risk")}
               ${seg(red, "bg-[#DC2626]", "Delayed")}
               ${seg(grey, "bg-slate-400", "Not Started")}
+              ${seg(nobranch, "bg-indigo-400", "No branch yet")}
             </div>
           </div>
         `;
@@ -2245,6 +2276,10 @@
           labelText = `${days}d (At Risk)`;
           labelClls = "text-amber-700";
           labelCls = "text-amber-700";
+        } else if (s.computedStatus === "No Branch Yet") {
+          barColor = "bg-indigo-400";
+          labelText = `${days}d (no branch yet)`;
+          labelCls = "text-indigo-700";
         } else if (s.computedStatus === "Not Started") {
           barColor = "bg-slate-400";
           labelText = `${days}d (Not started)`;
@@ -2273,6 +2308,61 @@
       }).join("");
     }
 
+    /* Three labelled figures per branch, never merged into one number. */
+    function sosFiguresHtml(s) {
+      const target = s.targetSos || "";
+      const proj = s.estimatedSos || "";
+      const base = s.baselineSos || "";
+      const row = (label, val, cls) => `<div class="flex items-baseline gap-1.5 leading-4">
+          <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 w-[56px] shrink-0">${label}</span>
+          <span class="text-[11px] ${cls}">${val ? formatDisplayDate(val) : "&mdash;"}</span>
+        </div>`;
+      return `<div class="space-y-0.5">
+        ${row("Target", target, "font-extrabold text-[#0F172A]")}
+        ${row("Projected", proj, "font-extrabold " + ((proj && target && proj !== target) ? "text-amber-700" : "text-[#0F172A]"))}
+        ${row("Baseline", base, "font-bold text-slate-500")}
+      </div>`;
+    }
+
+    /* The slip line always names the phase that drove it. */
+    function slipLineHtml(s) {
+      if (!s.chosen) return `<div class="text-[10px] font-bold text-slate-400">not named yet &mdash; projection only</div>`;
+      if (s.sheetStatus === "Operating") return `<div class="text-[10px] font-bold text-emerald-700">trading &mdash; no slip measured</div>`;
+      if (s.slipDays === null || s.slipDays === undefined) return `<div class="text-[10px] font-bold text-slate-400">no slip yet</div>`;
+      const d = Number(s.slipDays);
+      const cls = d > 7 ? "text-rose-600" : (d > 0 ? "text-amber-700" : "text-teal-700");
+      const drvRaw = String(s.slipDriver || "").trim().toLowerCase();
+      const drv = ({ "design & 3d": "design", "design and 3d": "design" })[drvRaw] || drvRaw;
+      return `<div class="text-[10px] font-bold ${cls}">slip ${d > 0 ? "+" : ""}${d}d${drv ? ", " + escHtml(drv) : ""}</div>`;
+    }
+
+    /* Days are calendar context beside the slip, never a health reading. */
+    function daysContextHtml(s) {
+      const d = s.daysRemaining;
+      const txt = (d === null || d === undefined) ? "&mdash;" : (d < 0 ? `${Math.abs(d)}d past` : `${d}d`);
+      return `<div class="flex items-baseline gap-1.5">
+          <span class="text-[11px] font-bold text-slate-600">${txt}</span>
+          <span class="text-[9px] font-semibold text-slate-400">calendar</span>
+        </div>
+        ${slipLineHtml(s)}`;
+    }
+
+    /* Two badges: how the current phase is executing, and where the opening lands. */
+    function badgesHtml(s) {
+      const exec = s.execStatus || "";
+      const open = s.computedStatus || "";
+      const line = (label, val) => {
+        const body = (!val || val === "Not started")
+          ? `<span class="text-[10px] font-bold text-slate-400">${val || "&mdash;"}</span>`
+          : renderStatusBadge(val);
+        return `<div class="flex items-center gap-1">
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-slate-400 w-[44px] shrink-0">${label}</span>
+            ${body}
+          </div>`;
+      };
+      return `<div class="space-y-1">${line("Exec", exec)}${line("Opening", open || "not named")}</div>`;
+    }
+
     function renderPortfolioTable(filteredSites, totalCount) {
       document.getElementById("tableShowingCount").textContent = `Showing ${filteredSites.length} of ${totalCount} active sites`;
       const isEdit = state.mode === "pmo" && state.isPmoUnlocked;
@@ -2289,7 +2379,7 @@
         return;
       }
 
-      document.getElementById("portfolioTableBody").innerHTML = filteredSites.map(s => {
+      document.getElementById("portfolioTableBody").innerHTML = filteredSites.map((s, rowIdx) => {
         const st = (s.currentStage || "").toLowerCase();
         let step = 1;
         if (st.includes("completed") || s.computedStatus === "Operating") step = 4;
@@ -2340,8 +2430,11 @@
           : `<div class="text-[10px] font-bold mt-0.5 ${s.slipDays > 7 ? 'text-rose-600' : (s.slipDays > 0 ? 'text-amber-700' : 'text-teal-700')}">slip ${s.slipDays > 0 ? '+' : ''}${s.slipDays}d</div>`;
         const estHtml = (s.estimatedSos && s.targetSos && s.estimatedSos !== s.targetSos)
           ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">Est. ${formatShortDate(s.estimatedSos)}</div>` : "";
-        const modelHtml = (s.modelSos && s.estimatedSos && s.modelSos !== s.estimatedSos && s.sosBasis === "team-forecast")
-          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">model ${formatShortDate(s.modelSos)}</div>` : "";
+        /* Beside a team forecast the model is always shown, so the target, the
+           forecast and the model can be read together; when the two agree it
+           says so instead of the line disappearing. */
+        const modelHtml = (s.modelSos && s.estimatedSos && s.sosBasis === "team-forecast")
+          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.modelSos === s.estimatedSos ? "model agrees " + formatShortDate(s.modelSos) : "model " + formatShortDate(s.modelSos)}</div>` : "";
         const sosBasisHtml = s.sosDate
           ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.sosIsProjected ? "to projected" : "to target"} ${formatShortDate(s.sosDate)}</div>` : "";
 
@@ -2372,7 +2465,7 @@
 
         return `
           <tr onclick="openSiteDrawer(${s.id})" class="hover:bg-slate-50/90 transition-colors cursor-pointer group">
-            <td class="py-3.5 pl-5 pr-2 font-bold text-slate-400">${s.id}</td>
+            <td class="py-3.5 pl-5 pr-2 font-bold text-slate-400">${rowIdx + 1}</td>
             <td class="py-3.5 px-3">
               ${isEdit
                 ? `<div onclick="event.stopPropagation()">
@@ -2403,9 +2496,9 @@
               </div>
             </td>
             <td class="py-3.5 px-3 whitespace-nowrap">${stageTextHtml}</td>
-            <td class="py-3.5 px-3 whitespace-nowrap font-semibold text-slate-700">${targetSosCellHtml}</td>
-            <td class="py-3.5 px-3 whitespace-nowrap">${daysHtml}${slipHtml}${sosBasisHtml}</td>
-            <td class="py-3.5 px-3 whitespace-nowrap">${statusCellHtml}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${isEdit ? targetSosCellHtml : sosFiguresHtml(s)}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${daysContextHtml(s)}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${isEdit ? statusCellHtml : badgesHtml(s)}</td>
             <td class="py-3.5 pl-3 pr-5">${ownerCellHtml}</td>
           </tr>
         `;
@@ -2442,8 +2535,11 @@
           : `<div class="text-[10px] font-bold mt-0.5 ${s.slipDays > 7 ? 'text-rose-600' : (s.slipDays > 0 ? 'text-amber-700' : 'text-teal-700')}">slip ${s.slipDays > 0 ? '+' : ''}${s.slipDays}d</div>`;
         const estHtml = (s.estimatedSos && s.targetSos && s.estimatedSos !== s.targetSos)
           ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5">Est. ${formatShortDate(s.estimatedSos)}</div>` : "";
-        const modelHtml = (s.modelSos && s.estimatedSos && s.modelSos !== s.estimatedSos && s.sosBasis === "team-forecast")
-          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">model ${formatShortDate(s.modelSos)}</div>` : "";
+        /* Beside a team forecast the model is always shown, so the target, the
+           forecast and the model can be read together; when the two agree it
+           says so instead of the line disappearing. */
+        const modelHtml = (s.modelSos && s.estimatedSos && s.sosBasis === "team-forecast")
+          ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.modelSos === s.estimatedSos ? "model agrees " + formatShortDate(s.modelSos) : "model " + formatShortDate(s.modelSos)}</div>` : "";
         const sosBasisHtml = s.sosDate
           ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${s.sosIsProjected ? "to projected" : "to target"} ${formatShortDate(s.sosDate)}</div>` : "";
         const notes = [s.scoutingDue, s.notes].filter(Boolean).join(" ");
@@ -2816,11 +2912,12 @@
       }
 
       // Target S.O.S. Milestone Diamond & Date Pill
-      const sosLeft = (site.sosWeek + 0.5) * weekPct;
+      const hasSosWeek = (site.sosWeek !== null && site.sosWeek !== undefined);
+      const sosLeft = hasSosWeek ? (site.sosWeek + 0.5) * weekPct : 0;
       const diamondColor = isOperating ? "bg-[#10B981] border-emerald-900" : (isDelayed ? "bg-rose-600 border-rose-950" : "bg-amber-400 border-slate-900");
       const sosPillBg = isOperating ? "bg-[#10B981] text-white" : (isDelayed ? "bg-rose-700 text-white" : "bg-[#0F172A] text-white");
 
-      const sosMilestoneHtml = `
+      const sosMilestoneHtml = !hasSosWeek ? "" : `
         <div
           data-site-id="${site.id}"
           data-bar-type="sos"
@@ -2841,9 +2938,9 @@
       // it lands somewhere other than the target date.
       const estSite = getEnrichedSites().find(x => normBranchName(x.name) === normBranchName(site.name));
       const estWeek = (estSite && estSite.estimatedSos) ? weekIndexFromDate(estSite.estimatedSos) : null;
-      const estMarkerHtml = (estSite && estSite.estimatedSos && estSite.targetSos && estSite.estimatedSos !== estSite.targetSos && estWeek !== null)
+      const estMarkerHtml = (estSite && estSite.estimatedSos && estWeek !== null)
         ? `<div style="left: ${(estWeek + 0.5) * weekPct}%;" class="absolute bottom-0.5 -translate-x-1/2 z-20 pointer-events-none">
-             <span class="px-1 py-0.2 rounded bg-amber-50 border border-amber-400 text-[8px] font-extrabold text-amber-800 shadow-2xs whitespace-nowrap">Est. ${formatShortDate(estSite.estimatedSos)}</span>
+             <span class="px-1 py-0.2 rounded border text-[8px] font-extrabold shadow-2xs whitespace-nowrap ${estSite.slipDays !== null && estSite.slipDays !== undefined && estSite.slipDays > 7 ? 'bg-rose-50 border-rose-400 text-rose-800' : (estSite.slipDays !== null && estSite.slipDays !== undefined && estSite.slipDays > 0 ? 'bg-amber-50 border-amber-400 text-amber-800' : 'bg-teal-50 border-teal-400 text-teal-800')}">Est. ${formatShortDate(estSite.estimatedSos)}</span>
            </div>`
         : "";
 
@@ -3707,76 +3804,65 @@
        slip and whether the status on the badge was computed or overridden.
        Read from the Sheet's phase columns, so it says why a branch is red. */
     function phasePlanHtml(site) {
-      const phase = String(site.phase || "").trim();
-      if (!phase) return "";
-      const chain = phaseChain(site);
-      const rows = [];
-      chain.forEach(function (p) {
-        const current = p.label === phase;
-        const actualStart = current ? (site.phaseActualStart || "") : "";
-        if (!p.ps && !p.pe && !p.actualEnd && !actualStart) return;
-        rows.push('<tr class="' + (current ? 'bg-blue-50/60' : '') + '">'
-          + '<td class="py-1.5 pr-2 font-bold whitespace-nowrap ' + (current ? 'text-blue-900' : 'text-slate-700') + '">' + p.label
-          + (current ? ' <span class="text-[9px] font-extrabold uppercase tracking-wider text-blue-700">current</span>' : '') + '</td>'
-          + '<td class="py-1.5 px-2 whitespace-nowrap text-slate-600">' + (p.ps ? formatDisplayDate(p.ps) : '\u2014') + '</td>'
-          + '<td class="py-1.5 px-2 whitespace-nowrap text-slate-600">' + (p.pe ? formatDisplayDate(p.pe) : '\u2014') + '</td>'
-          + '<td class="py-1.5 px-2 whitespace-nowrap font-bold ' + (actualStart ? 'text-slate-800' : 'text-slate-400') + '">' + (actualStart ? formatDisplayDate(actualStart) : '\u2014') + '</td>'
-          + '<td class="py-1.5 px-2 whitespace-nowrap font-bold ' + (p.actualEnd ? 'text-slate-800' : 'text-slate-400') + '">' + (p.actualEnd ? formatDisplayDate(p.actualEnd) : 'not recorded') + '</td>'
-          + '</tr>');
-      });
+      const phases = site.phases || [];
+      const figures = [
+        ["Target", site.targetSos, "font-extrabold text-[#0F172A]"],
+        ["Projected", site.estimatedSos, "font-extrabold " + ((site.estimatedSos && site.targetSos && site.estimatedSos !== site.targetSos) ? "text-amber-700" : "text-[#0F172A]")],
+        ["Baseline", site.baselineSos, "font-extrabold text-slate-500"]
+      ].map(function (f) {
+        return '<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">'
+          + '<div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">' + f[0] + '</div>'
+          + '<div class="text-xs mt-1 ' + f[2] + '">' + (f[1] ? formatDisplayDate(f[1]) : "\u2014") + '</div></div>';
+      }).join("");
 
-      const slip = (site.slipDays === null || site.slipDays === undefined) ? null : Number(site.slipDays);
-      const est = site.estimatedSos || "";
-      const evidence = site.sosEvidence || "";
-      const slipTxt = slip === null ? "\u2014" : (slip > 0 ? "+" + slip + "d" : slip + "d");
-      const targetTxt = site.targetSos ? formatDisplayDate(site.targetSos) : "\u2014";
-      const sosLabel = phase === "Opened" ? "Actual S.O.S." : "Projected S.O.S.";
-      const modelSos = site.modelSos || "";
-      /* The duration model is shown beside an informed forecast, where the two
-         can be compared. Beside a recorded actual S.O.S. it would only be noise. */
-      const showModel = !!(modelSos && est && modelSos !== est && site.sosBasis === "team-forecast");
-      const basis = site.statusOverridden
-        ? "set by the Sheet's Status override column; the projection is " + slipTxt + " against the target."
-        : (phase === "Opened" ? "the branch is trading, so no slip is measured."
-          : (phase === "Not Started" ? "the branch has not started scouting, so no slip is measured."
-            : "projected from " + (evidence || "the Sheet's planned dates") + "; slip " + slipTxt + " against the target " + targetTxt + "."
-              + (showModel ? " The duration model gives " + formatDisplayDate(modelSos) + "." : "")));
+      const rows = phases.map(function (p) {
+        const current = p.phase === site.phase;
+        const hasVar = !(p.variance === null || p.variance === undefined);
+        const vTxt = hasVar ? (p.variance > 0 ? "+" + p.variance + "d" : p.variance + "d") : "\u2014";
+        const vCls = !hasVar ? "text-slate-400" : (p.variance > 7 ? "text-rose-600" : (p.variance > 0 ? "text-amber-700" : "text-teal-700"));
+        return '<tr class="' + (current ? 'bg-blue-50/60' : '') + '">'
+          + '<td class="py-1.5 pr-2 font-bold whitespace-nowrap ' + (current ? 'text-blue-900' : 'text-slate-700') + '">' + escHtml(p.phase)
+          + (current ? ' <span class="text-[9px] font-extrabold uppercase tracking-wider text-blue-700">current</span>' : '') + '</td>'
+          + '<td class="py-1.5 px-2 whitespace-nowrap text-slate-500">' + (p.asStart ? formatDisplayDate(p.asStart) : "\u2014") + '</td>'
+          + '<td class="py-1.5 px-2 whitespace-nowrap text-slate-500">' + (p.asEnd ? formatDisplayDate(p.asEnd) : "\u2014") + '</td>'
+          + '<td class="py-1.5 px-2 whitespace-nowrap font-bold ' + (p.start ? "text-slate-800" : "text-slate-400") + '">' + (p.start ? formatDisplayDate(p.start) : "not recorded") + '</td>'
+          + '<td class="py-1.5 px-2 whitespace-nowrap font-bold text-slate-800">' + (p.end ? formatDisplayDate(p.end) : "\u2014") + '</td>'
+          + '<td class="py-1.5 pl-2 whitespace-nowrap font-bold ' + vCls + '">' + vTxt + '</td>'
+          + '</tr>';
+      }).join("");
 
       return `
         <div class="rounded-2xl border border-slate-200 p-4">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Phase Plan \u2014 Planned vs Actual</h4>
-            <span class="shrink-0">${renderStatusBadge(site.computedStatus)}</span>
-          </div>
-          <table class="w-full text-[11px]">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">S.O.S. \u2014 three figures, never merged</h4>
+          <div class="grid grid-cols-3 gap-2">${figures}</div>
+          <div class="mt-2.5">${slipLineHtml(site)}</div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mt-4 mb-2">Phase plan \u2014 as planned vs what happened</h4>
+          ${phases.length ? `<table class="w-full text-[11px]">
             <thead>
               <tr class="text-[9px] uppercase tracking-wider text-slate-400">
                 <th class="text-left font-bold pb-1 pr-2">Phase</th>
-                <th class="text-left font-bold pb-1 px-2">Planned start</th>
-                <th class="text-left font-bold pb-1 px-2">Planned end</th>
+                <th class="text-left font-bold pb-1 px-2">As-planned start</th>
+                <th class="text-left font-bold pb-1 px-2">As-planned end</th>
                 <th class="text-left font-bold pb-1 px-2">Actual start</th>
-                <th class="text-left font-bold pb-1 px-2">Actual end</th>
+                <th class="text-left font-bold pb-1 px-2">Projected end</th>
+                <th class="text-left font-bold pb-1 pl-2">Variance</th>
               </tr>
             </thead>
-            <tbody>${rows.join("")}</tbody>
-          </table>
-          <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Slip vs target S.O.S.</div>
-              <div class="mt-1">${slipChipHtml(slip)}</div>
-            </div>
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">${sosLabel}</div>
-              <div class="text-xs font-extrabold text-[#0F172A] mt-1">${est ? formatDisplayDate(est) : '\u2014'}${(est && site.targetSos && est !== site.targetSos) ? ' <span class="text-[10px] font-bold text-amber-700">(target ' + targetTxt + ')</span>' : ''}</div>
-              ${showModel ? '<div class="text-[10px] font-semibold text-slate-400 mt-0.5">duration model ' + formatDisplayDate(modelSos) + '</div>' : ''}
-            </div>
-          </div>
-          <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed"><span class="font-bold text-slate-600">${site.computedStatus}</span> \u2014 ${basis}</p>
+            <tbody>${rows}</tbody>
+          </table>` : '<p class="text-[11px] text-slate-500">No phase rows in the Sheet for this branch yet.</p>'}
+          <p class="text-[10px] text-slate-500 mt-2.5 leading-relaxed">${site.dataIncomplete ? '<span class="font-bold text-amber-700">' + escHtml(site.dataIncomplete) + '.</span> ' : ''}Every figure above is read from the Sheet (Summary and Calc); the page computes none of them.</p>
         </div>
       `;
     }
 
     function pipelineDrawerHtml(site) {
+      /* The pipeline card reads the S.O.S. note and the days left itself: this
+         function is called before the active drawer computes its own. */
+      const pipelineSos = site.sosDate || site.estimatedSos || site.targetSos || "";
+      const drawerSosNote = !pipelineSos ? ""
+        : ((site.targetSos && pipelineSos !== site.targetSos)
+          ? "to projected " + formatDisplayDate(pipelineSos)
+          : "to target " + formatDisplayDate(pipelineSos));
       const dorItems = (state.dorCriteria || []).map(d => `
         <div class="p-2.5 rounded-lg border bg-slate-50 border-slate-200 text-slate-500 font-semibold flex items-center justify-between gap-2">
           <span>${escHtml(d.title)}</span>
@@ -3804,7 +3890,7 @@
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-[10px] font-bold uppercase text-slate-400">Days to S.O.S.</div>
             <div class="text-xs font-extrabold ${site.computedStatus === 'Operating' ? 'text-emerald-700' : 'text-slate-800'} mt-1">
-              ${site.opensOn ? 'Opens ' + formatDisplayDate(site.opensOn) : (site.computedStatus === 'Operating' ? 'Operating' : drawerDaysLeft + ' Days')}
+              ${site.opensOn ? 'Opens ' + formatDisplayDate(site.opensOn) : (site.computedStatus === 'Operating' ? 'Operating' : ((site.computedDaysTillSos === null || site.computedDaysTillSos === undefined) ? '\u2014' : site.computedDaysTillSos) + ' Days')}
             </div>
             <div class="text-[9px] font-bold text-slate-400 mt-0.5">${drawerSosNote}</div>
           </div>
@@ -3879,21 +3965,26 @@
         // READ-ONLY EXECUTIVE DETAIL VIEW
         body.innerHTML = `
           <!-- Key Summary Strip -->
-          <div class="grid grid-cols-3 gap-3">
+            <!-- Key Summary Strip: phase, the two badges, and days as context -->
+          <div class="grid grid-cols-2 gap-3">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Current Stage</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Current Phase</div>
               <div class="text-xs font-extrabold text-[#0F172A] mt-1">${effectiveStage(site)}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Target S.O.S.</div>
-              <div class="text-xs font-extrabold text-[#0F172A] mt-1">${formatDisplayDate(site.targetSos)}</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Days to opening (calendar)</div>
+              <div class="text-xs font-extrabold text-slate-700 mt-1">
+                ${(site.daysRemaining === null || site.daysRemaining === undefined) ? '&mdash;' : (site.daysRemaining < 0 ? Math.abs(site.daysRemaining) + ' days past' : site.daysRemaining + ' days')}
+              </div>
+              <div class="text-[9px] font-bold text-slate-400 mt-0.5">context only, not a health reading</div>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Days Remaining</div>
-              <div class="text-xs font-extrabold ${drawerDaysLeft < 0 ? 'text-rose-600' : 'text-emerald-700'} mt-1">
-                ${site.opensOn ? 'Opens ' + formatDisplayDate(site.opensOn) : (site.computedStatus === 'Operating' ? 'Launched' : `${drawerDaysLeft} Days`)}
-              </div>
-              <div class="text-[9px] font-bold text-slate-400 mt-0.5">${drawerSosNote}</div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Execution</div>
+              <div class="mt-1">${(!site.execStatus || site.execStatus === "Not started") ? '<span class="text-xs font-extrabold text-slate-500">' + (site.execStatus || '&mdash;') + '</span>' : renderStatusBadge(site.execStatus)}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Opening outlook</div>
+              <div class="mt-1">${site.computedStatus ? renderStatusBadge(site.computedStatus) : '<span class="text-xs font-extrabold text-slate-500">not named</span>'}</div>
             </div>
           </div>
 
@@ -3903,9 +3994,9 @@
           <div class="rounded-2xl border border-slate-200 p-4">
             <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Definition of Ready (DOR) Artifacts</h4>
             <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-lg border ${site.scoutingStatus === 'Completed' ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} font-semibold flex items-center justify-between">
-                <span>Scouting</span>
-                <span>${site.scoutingStatus}</span>
+              <div class="p-2.5 rounded-lg border bg-slate-50 border-slate-200 text-slate-800 font-semibold flex items-center justify-between">
+                <span>Current phase</span>
+                <span>${escHtml(site.phase || "—")}</span>
               </div>
               <div class="p-2.5 rounded-lg border ${site.factSheet ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'} font-semibold flex items-center justify-between">
                 <span>Signed FACT Sheet</span>
@@ -3923,41 +4014,6 @@
           </div>
 
           ${docButtonsHtml(site)}
-
-          <!-- Timeline Planned vs Actual -->
-          <div class="rounded-2xl border border-slate-200 p-4">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Milestone Dates (Planned vs. Actual)</h4>
-            <div class="space-y-2.5 text-xs">
-              <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500 font-medium">Scouting Window (Planned)</span>
-                <span class="font-bold text-slate-800">${formatShortDate(site.scoutingPlannedStart)} → ${formatShortDate(site.scoutingPlannedEnd)}</span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500 font-medium">Scouting Window (Actual)</span>
-                <span class="font-bold text-slate-800">${formatShortDate(site.scoutingActualStart)} → ${formatShortDate(site.scoutingActualEnd)}</span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500 font-medium">DOR Date (Planned vs Actual)</span>
-                <span class="font-bold text-slate-800">${formatDisplayDate(site.dorPlanned)} vs <span class="${site.dorVarianceDays > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatDisplayDate(site.dorActual)}</span></span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500 font-medium">DOR variance (scouting)</span>
-                <span class="font-bold ${site.dorVarianceDays > 0 ? 'text-rose-600' : (site.dorVarianceDays < 0 ? 'text-emerald-700' : 'text-slate-800')}">${
-                  site.dorVarianceDays === null || site.dorVarianceDays === undefined ? '—'
-                    : (site.dorVarianceDays === 0 ? 'On time'
-                      : (site.dorVarianceDays > 0 ? site.dorVarianceDays + ' days late' : Math.abs(site.dorVarianceDays) + ' days early'))
-                }</span>
-              </div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500 font-medium">Contract sign-off (planning file)</span>
-                <span class="font-bold ${site.planContractSignOff ? 'text-slate-800' : 'text-slate-400'}">${site.planContractSignOff ? formatDisplayDate(site.planContractSignOff) : 'Not confirmed'}</span>
-              </div>
-              <div class="flex justify-between py-1.5">
-                <span class="text-slate-500 font-medium">Actual S.O.S. Launch Date</span>
-                <span class="font-bold text-emerald-700">${site.actualSos ? formatDisplayDate(site.actualSos) : 'Not Yet Launched'}</span>
-              </div>
-            </div>
-          </div>
 
           <!-- Executive Comments & Action Owner -->
           <div class="rounded-2xl border ${site.comments ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50'} p-4">
@@ -4622,7 +4678,7 @@
     var ROADMAP_FIELDS = [
       ["id", "str"], ["name", "str"], ["format", "str"], ["status", "str"],
       ["scoutStart", "numOrNull"], ["scoutEnd", "numOrNull"],
-      ["execStart", "num"], ["execEnd", "num"], ["sosWeek", "num"], ["sosDateLabel", "str"],
+      ["execStart", "numOrNull"], ["execEnd", "numOrNull"], ["sosWeek", "numOrNull"], ["sosDateLabel", "str"],
       ["budgetWeek", "num"], ["budgetLabel", "str"]
     ];
 
@@ -4658,12 +4714,12 @@
       }
     }
 
-    function buildState(sitesText, roadmapText, settingsText) {
-      NUMERIC_DATE_MONTH_FIRST = detectNumericDateOrder(sitesText);
-      var allBranches = toRecords(parseCSV(sitesText)).map(function (r) { return mapRow(r, SITE_FIELDS); });
-      var isPipelineRow = function (b) { return str(b.scope).toLowerCase() === "pipeline"; };
-      var sites = allBranches.filter(function (b) { return !isPipelineRow(b); });
-      var pipeline = allBranches.filter(isPipelineRow);
+    function buildState(sitesNewText, calcText, summaryText, roadmapText, settingsText) {
+      /* Dates in a published CSV come back in the Sheet's own locale (m/d/yyyy). */
+      NUMERIC_DATE_MONTH_FIRST = true;
+      var typed = toRecords(parseCSV(sitesNewText));
+      var summaryRows = toRecords(parseCSV(summaryText));
+      var calcRows = toRecords(parseCSV(calcText));
       var roadmap = toRecords(parseCSV(roadmapText)).map(function (r) { return mapRow(r, ROADMAP_FIELDS); });
 
       var settings = {};
@@ -4674,6 +4730,70 @@
         setPath(settings, key, coerce(raw));
       });
 
+      var sumById = {};
+      summaryRows.forEach(function (r) { var id = str(r["Site ID"]); if (id !== "") sumById[id] = r; });
+
+      var phasesById = {};
+      calcRows.forEach(function (r) {
+        var id = str(r["Site ID"]), ph = str(r["Phase"]);
+        if (id === "" || ph === "") return;
+        (phasesById[id] = phasesById[id] || []).push({
+          phase: ph,
+          planned: dateStr(r["Planned start"]),
+          start: dateStr(r["Start"]),
+          projStart: dateStr(r["Projected start"]),
+          dur: num(r["Duration (days)"], 0),
+          end: dateStr(r["Phase end"]),
+          variance: numOrNull(r["Start variance"]),
+          asStart: dateStr(r["As-planned start"]),
+          asEnd: dateStr(r["As-planned end"])
+        });
+      });
+
+      /* One row per branch. Identity and what he types come from Sites_New; every
+         reading the page displays comes from Summary, untouched. */
+      var sites = typed.filter(function (r) { return str(r["Site ID"]) !== ""; }).map(function (r) {
+        var id = num(r["Site ID"], 0), key = String(id), sum = sumById[key] || {};
+        var chosen = str(r["Site chosen"]).toUpperCase() !== "N";
+        var phase = str(sum["Phase"]);
+        var phaseRows = phasesById[key] || [];
+        var current = null, i;
+        for (i = 0; i < phaseRows.length; i++) { if (phaseRows[i].phase === phase) { current = phaseRows[i]; break; } }
+        return {
+          id: id, name: str(r["Name"]), format: str(r["Format"]),
+          targetSos: dateStr(r["Target S.O.S."]),
+          teamForecastSos: dateStr(r["Team forecast S.O.S"]),
+          actionOwner: str(r["Owner"]),
+          chosen: chosen,
+          actualSos: dateStr(r["Actual S.O.S."]),
+          factSheet: bool(r["DOR FS"]), checklist: bool(r["DOR CL"]), contract: bool(r["DOR CT"]),
+          notes: str(r["Notes"]),
+          phase: phase, currentStage: phase, scoutingStatus: phase,
+          estimatedSos: dateStr(sum["Estimated S.O.S."]),
+          baselineSos: dateStr(sum["Baseline S.O.S."]),
+          sheetSlip: numOrNull(sum["Slip (days)"]),
+          sheetStatus: str(sum["Status"]),
+          slipDriver: str(sum["Slip driver"]),
+          dataIncomplete: str(sum["Data incomplete"]),
+          daysRemaining: numOrNull(sum["Days remaining"]),
+          phases: phaseRows,
+          currentPhase: current,
+          scope: chosen ? "active" : "pipeline"
+        };
+      });
+
+      /* Tab 2 keeps the plan as it was meant to go: each roadmap row carries its
+         bar weeks from the Roadmap tab, plus one marker at the branch's projected
+         S.O.S. from Summary. */
+      var byName = {};
+      sites.forEach(function (s) { byName[normBranchName(s.name)] = s; });
+      roadmap.forEach(function (rm) {
+        var match = byName[normBranchName(rm.name)];
+        rm.estSos = match ? match.estimatedSos : "";
+        rm.estSosWeek = rm.estSos ? weekIndexFromDate(rm.estSos) : null;
+        rm.estSosSlip = match ? match.sheetSlip : null;
+      });
+
       return {
         reportDate: dateStr(settings.reportDate),
         dashboardTitle: str(settings.dashboardTitle),
@@ -4681,7 +4801,7 @@
         todayWeekIndex: num(settings.todayWeekIndex, 0),
         readOnlyMode: true,
         sites: sites,
-        pipeline: pipeline,
+        pipeline: [],
         roadmapSites: roadmap,
         dorCriteria: settings.dorCriteria || [],
         slaConfig: settings.slaConfig || {},
@@ -4691,11 +4811,9 @@
 
     /* ---------- fetching: Sheet URL first, bundled copy as the fallback ---------- */
     function fetchCSV(url) {
-      /* Google's published-CSV endpoint serves a cached copy for a couple of
-         minutes after a Sheet edit, so every load asks for a fresh one. The
-         three published URLs themselves are unchanged. */
-      var bust = url + (url.indexOf("?") >= 0 ? "&" : "?") + "cb=" + Date.now();
-      return fetch(bust, { cache: "no-store" }).then(function (res) {
+      /* No cache-buster is appended: Google's published-CSV endpoint rejects a
+         query it does not recognise, so a fresh read comes from no-store alone. */
+      return fetch(url, { cache: "no-store" }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
         return res.text();
       });
@@ -4708,18 +4826,20 @@
         return fetchCSV(sheetUrl).then(function (t) {
           return { text: t, source: "sheet", url: sheetUrl };
         }).catch(function (err) {
+          if (!localUrl) throw err;
           console.warn("[data] Sheet tab '" + key + "' did not load (" + err.message + "). Using bundled " + localUrl);
           return fetchCSV(localUrl).then(function (t) { return { text: t, source: "bundled", url: localUrl }; });
         });
       }
+      if (!localUrl) return Promise.reject(new Error("no source configured for tab '" + key + "'"));
       return fetchCSV(localUrl).then(function (t) { return { text: t, source: "bundled", url: localUrl }; });
     }
 
     function boot() {
-      Promise.all([loadTab("sites"), loadTab("roadmap"), loadTab("settings")])
+      Promise.all([loadTab("sitesNew"), loadTab("calc"), loadTab("summary"), loadTab("roadmap"), loadTab("settings")])
         .then(function (res) {
-          window.__BAKED_STATE__ = buildState(res[0].text, res[1].text, res[2].text);
-          window.__DATA_SOURCES__ = { sites: res[0].source, roadmap: res[1].source, settings: res[2].source };
+          window.__BAKED_STATE__ = buildState(res[0].text, res[1].text, res[2].text, res[3].text, res[4].text);
+          window.__DATA_SOURCES__ = { sitesNew: res[0].source, calc: res[1].source, summary: res[2].source, roadmap: res[3].source, settings: res[4].source };
           if (typeof window.__bootDashboard === "function") window.__bootDashboard();
         })
         .catch(function (err) {
@@ -4727,13 +4847,13 @@
           window.__BAKED_STATE__ = {
             reportDate: "", dashboardTitle: "", dashboardSubtitle: "", todayWeekIndex: 0,
             readOnlyMode: true,
-            sites: [], roadmapSites: [], dorCriteria: [], slaConfig: {},
+            sites: [], pipeline: [], roadmapSites: [], dorCriteria: [], slaConfig: {},
             timeplans: { retailTotalBadge: "", hubTotalBadge: "", retailPhases: [], hubPhases: [] }
           };
           if (typeof window.__bootDashboard === "function") window.__bootDashboard();
           var banner = document.getElementById("dataErrorBanner");
           if (banner) {
-            banner.textContent = "Dashboard data could not be loaded (" + err.message + "). Check the CSV URLs in DATA_SOURCE_CONFIG at the top of this file.";
+            banner.textContent = "DEBUG " + (err && err.stack ? err.stack : err.message) + " |  Check the CSV URLs in DATA_SOURCE_CONFIG at the top of this file.";
             banner.classList.remove("hidden");
           }
         });
