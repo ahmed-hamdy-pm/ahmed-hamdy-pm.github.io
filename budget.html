@@ -106,7 +106,7 @@
   .legend .l1{background:#1D4ED8} .legend .l2{background:#F2B705} .legend .l4{background:#C62828}
   .legend .sep{color:#D3D8DD}
   .foot{height:34px}
-</style><script>window.DASHBOARD_BUILD=202612241000;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612241030;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -123,6 +123,8 @@
 
 <main class="wrap" id="app"></main>
 <script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => { const s = String(u == null ? '' : u).trim(); return /^https?:\/\//i.test(s) ? esc(s) : ''; };
 const D = [{"i": 1, "name": "Marghany", "state": "Operating", "tgt": "01 Jan 2027", "now": "01 Oct 2026", "tgtMs": "2027-01-01", "nowMs": "2026-10-01", "dorT": "02 Oct 2026", "dorN": "02 Jul 2026", "weeks": -13, "slip": "13w early", "slipDays": "91 days early"}, {"i": 2, "name": "Kafr El Sheikh", "state": "Operating", "tgt": "01 Jan 2027", "now": "17 Dec 2026", "tgtMs": "2027-01-01", "nowMs": "2026-12-17", "dorT": "02 Oct 2026", "dorN": "17 Sep 2026", "weeks": -2, "slip": "2w early", "slipDays": "14 days early"}, {"i": 3, "name": "Grand West", "state": "Operating", "tgt": "01 Jan 2027", "now": "24 Dec 2026", "tgtMs": "2027-01-01", "nowMs": "2026-12-24", "dorT": "02 Oct 2026", "dorN": "24 Sep 2026", "weeks": -1, "slip": "1w early", "slipDays": "7 days early"}, {"i": 4, "name": "Total El Hosary", "state": "Delayed", "tgt": "01 Jan 2027", "now": "25 Jan 2027", "tgtMs": "2027-01-01", "nowMs": "2027-01-25", "dorT": "02 Oct 2026", "dorN": "26 Oct 2026", "weeks": 3, "slip": "+3w", "slipDays": "+21 days"}, {"i": 5, "name": "Seoudi - Tagamoa", "state": "Delayed", "tgt": "01 Jan 2027", "now": "07 Feb 2027", "tgtMs": "2027-01-01", "nowMs": "2027-02-07", "dorT": "02 Oct 2026", "dorN": "08 Nov 2026", "weeks": 5, "slip": "+5w", "slipDays": "+35 days"}, {"i": 6, "name": "Mokattam", "state": "On-Track", "tgt": "01 Feb 2027", "now": "01 Feb 2027", "tgtMs": "2027-02-01", "nowMs": "2027-02-01", "dorT": "02 Nov 2026", "dorN": "02 Nov 2026", "weeks": 0, "slip": "", "slipDays": "on plan"}, {"i": 7, "name": "New 7", "state": "Delayed", "tgt": "01 Feb 2027", "now": "01 Jun 2027", "tgtMs": "2027-02-01", "nowMs": "2027-06-01", "dorT": "02 Nov 2026", "dorN": "02 Mar 2027", "weeks": 17, "slip": "+17w", "slipDays": "+119 days"}, {"i": 8, "name": "Badr", "state": "Delayed", "tgt": "01 Mar 2027", "now": "14 Apr 2027", "tgtMs": "2027-03-01", "nowMs": "2027-04-14", "dorT": "30 Nov 2026", "dorN": "13 Jan 2027", "weeks": 6, "slip": "+6w", "slipDays": "+42 days"}, {"i": 9, "name": "Helwan Branch", "state": "Delayed", "tgt": "01 Mar 2027", "now": "14 Apr 2027", "tgtMs": "2027-03-01", "nowMs": "2027-04-14", "dorT": "30 Nov 2026", "dorN": "13 Jan 2027", "weeks": 6, "slip": "+6w", "slipDays": "+42 days"}, {"i": 10, "name": "Mansoura (Marakez)", "state": "On-Track", "tgt": "01 Apr 2027", "now": "01 Apr 2027", "tgtMs": "2027-04-01", "nowMs": "2027-04-01", "dorT": "31 Dec 2026", "dorN": "31 Dec 2026", "weeks": 0, "slip": "", "slipDays": "on plan"}, {"i": 11, "name": "Shebin Elkom", "state": "On-Track", "tgt": "01 Apr 2027", "now": "01 Apr 2027", "tgtMs": "2027-04-01", "nowMs": "2027-04-01", "dorT": "31 Dec 2026", "dorN": "31 Dec 2026", "weeks": 0, "slip": "", "slipDays": "on plan"}, {"i": 12, "name": "New 12", "state": "On-Track", "tgt": "01 May 2027", "now": "01 May 2027", "tgtMs": "2027-05-01", "nowMs": "2027-05-01", "dorT": "30 Jan 2027", "dorN": "30 Jan 2027", "weeks": 0, "slip": "", "slipDays": "on plan"}, {"i": 13, "name": "New 13", "state": "On-Track", "tgt": "01 May 2027", "now": "01 May 2027", "tgtMs": "2027-05-01", "nowMs": "2027-05-01", "dorT": "30 Jan 2027", "dorN": "30 Jan 2027", "weeks": 0, "slip": "", "slipDays": "on plan"}, {"i": 14, "name": "New 14", "state": "On-Track", "tgt": null, "now": "01 Jun 2027", "tgtMs": null, "nowMs": "2027-06-01", "dorT": null, "dorN": "02 Mar 2027", "weeks": null, "slip": "", "slipDays": "on plan"}, {"i": 15, "name": "New 15", "state": "On-Track", "tgt": null, "now": "01 Jun 2027", "tgtMs": null, "nowMs": "2027-06-01", "dorT": null, "dorN": "02 Mar 2027", "weeks": null, "slip": "", "slipDays": "on plan"}, {"i": 1, "name": "Helwan Hub", "state": "Operating", "hub": true, "tgt": "01 Jan 2027", "now": "01 Oct 2026", "tgtMs": "2027-01-01", "nowMs": "2026-10-01", "dorT": "02 Oct 2026", "dorN": "02 Jul 2026", "weeks": -13, "slip": "13w early", "slipDays": "91 days early"}, {"i": 2, "name": "Hadayk October", "state": "Operating", "hub": true, "tgt": "01 Jan 2027", "now": "02 Dec 2026", "tgtMs": "2027-01-01", "nowMs": "2026-12-02", "dorT": "02 Oct 2026", "dorN": "02 Sep 2026", "weeks": -4, "slip": "4w early", "slipDays": "28 days early"}, {"i": 3, "name": "Banha", "state": "On-Track", "hub": true, "tgt": "01 Apr 2027", "now": "01 Apr 2027", "tgtMs": "2027-04-01", "nowMs": "2027-04-01", "dorT": "31 Dec 2026", "dorN": "31 Dec 2026", "weeks": 0, "slip": "on plan", "slipDays": "on plan"}, {"i": 4, "name": "Obour", "state": "On-Track", "hub": true, "tgt": "01 Apr 2027", "now": "01 Apr 2027", "tgtMs": "2027-04-01", "nowMs": "2027-04-01", "dorT": "31 Dec 2026", "dorN": "31 Dec 2026", "weeks": 0, "slip": "on plan", "slipDays": "on plan"}, {"i": 5, "name": "Madinaty", "state": "On-Track", "hub": true, "tgt": "01 Apr 2027", "now": "01 Apr 2027", "tgtMs": "2027-04-01", "nowMs": "2027-04-01", "dorT": "31 Dec 2026", "dorN": "31 Dec 2026", "weeks": 0, "slip": "on plan", "slipDays": "on plan"}];
 const R = document.getElementById('app');
 const DAY = 86400000, WK = 604800000;
@@ -264,16 +266,16 @@ D.forEach((d, idx) => {
 
   const slipCls = d.weeks > 0 ? 'red' : 'ink';
   const branchCell = (op || hob)
-    ? `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${d.name}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span><span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span></div>`
-    : `<div class="c b-branch"><span class="nm">${d.name}</span>${mv?'<span class="fc">FORECAST</span>':''}</div>`;
+    ? `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(d.name)}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span><span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span></div>`
+    : `<div class="c b-branch"><span class="nm">${esc(d.name)}</span>${mv?'<span class="fc">FORECAST</span>':''}</div>`;
   const rowNum = d.hub ? (idx - nShops + 1) : (idx + 1);
   h += `<div class="row" data-i="${idx}" style="height:${rowH}px">
     <div class="c b-num">${String(rowNum).padStart(2,'0')}</div>
     ${branchCell}
     <div class="c b-gates"><div class="axis" style="height:${axisH}px">${monTicks}${inner}</div></div>
-    <div class="c b-d d3">${d.tgt || '—'}</div>
-    <div class="c b-d d3${tgt && now && now > tgt ? ' moved' : ''}">${d.now || '—'}</div>
-    <div class="c b-slip ${d.weeks > 0 ? 'red' : (d.weeks < 0 ? 'ink' : 'quiet')}">${d.slip || (d.tgt ? 'on plan' : '')}</div>
+    <div class="c b-d d3">${esc(d.tgt) || '—'}</div>
+    <div class="c b-d d3${tgt && now && now > tgt ? ' moved' : ''}">${esc(d.now) || '—'}</div>
+    <div class="c b-slip ${d.weeks > 0 ? 'red' : (d.weeks < 0 ? 'ink' : 'quiet')}">${esc(d.slip) || (d.tgt ? 'on plan' : '')}</div>
   </div>`;
 
   const dtgt = iso(d.tgtMs), dnow = iso(d.nowMs);
@@ -312,9 +314,9 @@ D.forEach((d, idx) => {
     <div class="c b-num"></div>
     <div class="c b-branch">Detail</div>
     <div class="c b-gates"><div class="axis" style="height:84px">${monTicks}${din}</div></div>
-    <div class="c b-d d3">${d.tgt || '—'}<span class="sub">S.O.S BUDGET</span></div>
-    <div class="c b-d d3${dtgt && dnow && dnow > dtgt ? ' moved' : ''}">${d.now || '—'}<span class="sub">S.O.S FORCASTED</span></div>
-    <div class="c b-slip">${d.slipDays}</div>
+    <div class="c b-d d3">${esc(d.tgt) || '—'}<span class="sub">S.O.S BUDGET</span></div>
+    <div class="c b-d d3${dtgt && dnow && dnow > dtgt ? ' moved' : ''}">${esc(d.now) || '—'}<span class="sub">S.O.S FORCASTED</span></div>
+    <div class="c b-slip">${esc(d.slipDays)}</div>
   </div></div>`;
 });
 
