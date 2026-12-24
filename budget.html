@@ -43,6 +43,10 @@
   .band > div{padding:0 14px;border-right:1px solid rgba(255,255,255,.13)}
   .band > div:last-child{border-right:0}
 
+  /* pinned column header: stays put while the rows scroll under it */
+  .band{position:-webkit-sticky;position:sticky;top:0;z-index:60}
+  @media print{.band{position:static}}
+
   .row{display:flex;align-items:stretch;border-bottom:1px solid var(--hair);width:100%;cursor:pointer}
   .row:hover{background:#FCFCFD}
   .row.open{background:#F7F8F9}
@@ -106,7 +110,7 @@
   .legend .l1{background:#1D4ED8} .legend .l2{background:#F2B705} .legend .l4{background:#C62828}
   .legend .sep{color:#D3D8DD}
   .foot{height:34px}
-</style><script>window.DASHBOARD_BUILD=202612241030;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612241035;</script></head>
 <body>
 
 <header><div class="wrap hdr">

@@ -45,6 +45,10 @@
   .band > div{padding:0 14px;border-right:1px solid rgba(255,255,255,.13)}
   .band > div:last-child{border-right:0}
 
+  /* pinned column header: stays put while the rows scroll under it */
+  .band{position:-webkit-sticky;position:sticky;top:0;z-index:60}
+  @media print{.band{position:static}}
+
   .row{display:flex;align-items:stretch;border-bottom:1px solid var(--hair);width:100%}
   .row.grp{border-top:1px solid #C2C9CF}
   .row.click{cursor:pointer}
@@ -112,7 +116,7 @@
   .await .i b{color:var(--ink);font-weight:600}
   .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
          color:var(--ink3);border:1px dashed #C4CAD0;padding:2px 6px;border-radius:2px;margin-left:8px}
-</style><script>window.DASHBOARD_BUILD=202612241030;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612241035;</script></head>
 <body>
 
 <header><div class="wrap hdr">
