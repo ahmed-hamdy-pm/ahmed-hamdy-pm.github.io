@@ -1,5 +1,5 @@
 {
-  "build": 202612240950,
-  "built_at": "2026-12-24T09:50:00+02:00",
-  "note": "Three-page executive portfolio dashboard titled Sales Sites Expansions 2027 / PMO (data as of the Sheet's reportDate, 24 Dec 2026): Executive Overview, Expansion Roadmap 2027 Budget, Governance (DOR/DOD and standard timeplans), with the previous single-page dashboard kept at legacy.html. ElAbd badge in the header and as the tab icon on every page."
+  "build": 202612241000,
+  "built_at": "2026-12-24T10:00:00+02:00",
+  "note": "Three-page executive portfolio dashboard (data as of the Sheet's reportDate, 24 Dec 2026): Executive Overview, Expansion Roadmap 2027 Budget, Governance (DOR/DOD and standard timeplans), with the previous single-page dashboard kept at legacy.html. Page 1 header reads 'Sales Sites Expansions - Budget 2027 / PMO'; pages 2 and 3 keep 'Sales Sites Expansions 2027 / PMO'; browser tab titles unchanged on all three. Branch rows on page 1 open a detail panel. Page 3 slide images are served as separate WebP files (slide-shop-opening.webp, slide-dark-hub-opening.webp)."
 }
