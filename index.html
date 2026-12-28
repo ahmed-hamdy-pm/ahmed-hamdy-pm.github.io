@@ -78,6 +78,7 @@
   .axis .seg-scout{background:#1D4ED8}
   .axis .seg-cso{background:#F2B705}
   .axis .seg-fc{background:#C62828}
+  .axis .seg-fc2{background:#9E1B1B}
   .axis .seg-scout-m{background:#B4BEE9}
   .axis .seg-cso-m{background:#FADC9C}
   .axis .seg-act{background:#1F7A3C}
@@ -88,7 +89,7 @@
              white-space:nowrap;overflow:hidden;pointer-events:none}
   .axis .bar.late{background:#C62828}
   
-  .axis .div{position:absolute;width:1px;background:rgba(255,255,255,.55);z-index:4}
+  .axis .div{position:absolute;width:2px;background:#FFFFFF;z-index:4}
   .axis .endlbl{position:absolute;font-size:10px;font-weight:700;line-height:14px;color:var(--ink);white-space:nowrap;letter-spacing:0}
   .axis .nospan{position:absolute;left:2px;top:7px;font-size:10.5px;color:#AEB5BB}
   .b-tgt{width:124px;flex:0 0 124px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -116,7 +117,7 @@
   .await .i b{color:var(--ink);font-weight:600}
   .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
          color:var(--ink3);border:1px dashed #C4CAD0;padding:2px 6px;border-radius:2px;margin-left:8px}
-</style><script>window.DASHBOARD_BUILD=202612241150;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612280935;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -206,12 +207,12 @@ function bar(x0, x1, cls, top, label, short, ink, last, fs){
          (t ? `<span class="lbl" style="left:${tx}px;top:${top}px;color:${ink};font-size:${S}px">${t}</span>` : '');
 }
 const EXEC = 91*DAY, SCOUT = 76*DAY;
-function gate(endMs, top, red, showLabel){
+function gate(endMs, top, red, showLabel, startMs){
   if (!endMs) return '';
   const eS = endMs - EXEC;
   const sS = Math.max(G0, eS - SCOUT);
-  const s0 = Math.max(G0, sS), e0 = Math.max(s0, eS);
-  const cS = red ? 'seg-fc' : 'seg-scout', cC = red ? 'seg-fc' : 'seg-cso';
+  const s0 = Math.max(G0, startMs != null ? startMs : sS), e0 = Math.max(s0, eS);
+  const cS = red ? 'seg-fc' : 'seg-scout', cC = red ? 'seg-fc2' : 'seg-cso';
   let out = '';
   if (e0 - s0 > 0.3) out += bar(XD(s0), XD(e0), cS, top, 'Scouting', '', '#FFFFFF', false);
   out += bar(XD(Math.min(e0, endMs)), XD(endMs), cC, top, 'Finishing Work', '', red ? '#FFFFFF' : '#1A1A1A', true);
@@ -265,8 +266,23 @@ function gateCell(d){
   const planPx = XD(planEnd), fcPx = act ? XD(act) : null;
   const showPlan = !(mv && fcPx !== null && Math.abs(planPx - fcPx) < 8);
   let inner = gate(planEnd, top, false, showPlan);
-  if (mv) inner += gate(act, top + 20, true, true);
+  // Forecast scouting starts where baseline scouting started: the delay shows as a
+  // longer scouting bar ending late, not as the same bar shifted right.
+  const baseStart = Math.max(G0, planEnd - EXEC - SCOUT);
+  if (mv) inner += gate(act, top + 20, true, true, baseStart);
   return `<div class="axis" style="height:${mv ? 48 : 26}px">${monTicks}${inner}</div>`;
+}
+// Delayed branch still in Scouting: the panel shows the same span as its bar -
+// started on the baseline date, running to the forecast scouting end.
+function phaseWindow(d){
+  if (d.state === 'Delayed' && d.phase === 'Scouting' && d.target && d.actual){
+    const tgt = pd(d.target), act = pd(d.actual);
+    if (tgt && act){
+      const s0 = Math.max(G0, tgt - EXEC - SCOUT);
+      return fmtMs(s0) + ' – ' + fmtMs(act - EXEC);
+    }
+  }
+  return d.pwin || '';
 }
 function detRow(d, key){
   const st = d.pstate || '';
@@ -277,7 +293,8 @@ function detRow(d, key){
   const cmt = d.comment
     ? `<div class="f" style="flex:1 1 100%;padding-left:82px;max-width:820px"><span class="k">Comment</span><span class="v" style="font-weight:500;line-height:1.35">${esc(d.comment)}</span></div>`
     : '';
-  const win = d.pwin ? `<span class="w">${esc(d.pwin)}</span>` : '';
+  const winTxt = phaseWindow(d);
+  const win = winTxt ? `<span class="w">${esc(winTxt)}</span>` : '';
   const stepTxt = d.substep
     ? `<span class="w">${d.phase ? esc(d.phase) + ' \u00b7 ' : ''}${esc(d.substep)}</span>`
     : '';
