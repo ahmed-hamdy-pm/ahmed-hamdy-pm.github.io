@@ -55,9 +55,10 @@
 
   .b-branch .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .b-branch .ord{display:inline-block;width:26px;font-size:10.5px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
-  .b-branch{width:218px;flex:0 0 218px;padding-left:14px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :root{--w-num:34px;--w-branch:218px;--w-gates:620px;--w-tgt:150px;--w-fc:150px;--w-slip:120px}
+  .b-branch{width:var(--w-branch);flex:0 0 var(--w-branch);padding-left:14px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .b-branch .fc{display:block;font-size:9px;font-weight:700;letter-spacing:.06em;color:#C62828;margin-top:2px}
-  .b-gates{width:618px;flex:0 0 618px;padding:0 10px}
+  .b-gates{width:var(--w-gates);flex:0 0 var(--w-gates);padding:0 10px}
   .axis{position:relative;width:600px}
   .axis .mon{position:absolute;top:0;bottom:0;width:1px;background:#F1F3F4}
   .axis .today{position:absolute;top:0;bottom:0;width:1px;background:rgba(20,23,26,.32);z-index:3}
@@ -70,10 +71,13 @@
   .axis .seg-cso-m{background:#FADC9C}
   .axis .seg-act{background:#1F7A3C}
   .b-branch .ab{position:absolute;left:14px;white-space:nowrap}
-  .b-num{width:34px;flex:0 0 34px;padding:0 10px 0 0;align-items:flex-end;border-right:0;
+  .b-num{width:var(--w-num);flex:0 0 var(--w-num);padding:0 10px 0 0;align-items:flex-end;border-right:0;
          font-size:10.5px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
-  .axis .lbl{position:absolute;font-size:10px;font-weight:700;line-height:14px;letter-spacing:0;
+  .axis .lbl{position:absolute;font-size:10.5px;font-weight:700;line-height:14px;letter-spacing:.12px;
              white-space:nowrap;overflow:hidden;pointer-events:none}
+  /* white labels sit on the blue and red fills: a 1px seat under the glyphs keeps them
+     crisp instead of muddy when the page is scaled down or shown from the back of a room */
+  .axis .lbl.w{text-shadow:0 1px 0 rgba(0,0,0,.26)}
   .axis .div{position:absolute;width:2px;background:#FFFFFF;z-index:4}
   .axis .endlbl{position:absolute;font-size:10px;font-weight:700;line-height:14px;color:var(--ink);white-space:nowrap;letter-spacing:0}
   .axis .dortick{position:absolute;width:1px;background:rgba(20,23,26,.55);z-index:4}
@@ -83,7 +87,12 @@
   .b-d.d3{width:150px;flex:0 0 150px}
   .b-d .sub{display:block;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-top:2px}
   .b-d.moved{color:var(--red);font-weight:600}
-  .b-slip{flex:1 1 auto;min-width:106px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;align-items:flex-end}
+  .b-slip{flex:1 1 var(--w-slip);min-width:var(--w-slip);font-size:12.5px;font-weight:700;
+          font-variant-numeric:tabular-nums;text-align:center;align-items:center}
+  @media (max-width:1399px){
+    .wrap{padding:0 16px}
+    :root{--w-branch:186px;--w-tgt:118px;--w-fc:118px;--w-slip:100px}
+  }
   .red{color:var(--red)} .quiet{color:var(--quiet)} .ink{color:var(--ink)}
 
   .mhead{display:flex}
@@ -111,7 +120,7 @@
   .legend .l1{background:#1D4ED8} .legend .l2{background:#F2B705} .legend .l4{background:#C62828}
   .legend .sep{color:#D3D8DD}
   .foot{height:34px}
-</style><script>window.DASHBOARD_BUILD=202612280935;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612280945;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -152,13 +161,13 @@ function tw9(t){ meas.font = '600 9px Carlito, "Liberation Sans", Arial, sans-se
 function fmtMs(ms){ const d = new Date(ms); return String(d.getUTCDate()).padStart(2,'0')+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear(); }
 
 function bar(x0, x1, cls, top, h, label, ink, last, fs){
-  const S = fs || 10;
+  const S = fs || 10.5;
   const l = Math.round(x0), r = Math.round(x1);
   const w = Math.max(4, r - l + (last ? 0 : 1));
   const t = (label && w >= tw(label, S) + 8) ? label : '';
   const tx = t ? Math.round(l + (w - tw(t, S))/2) : 0;
   return `<div class="bar ${cls}" style="left:${l}px;width:${w}px;top:${top}px;height:${h}px"></div>` +
-         (t ? `<span class="lbl" style="left:${tx}px;top:${top}px;line-height:${h}px;color:${ink};font-size:${S}px">${t}</span>` : '');
+         (t ? `<span class="lbl${/^#ffffff$/i.test(String(ink||'')) ? ' w' : ''}" style="left:${tx}px;top:${top}px;line-height:${h}px;color:${ink};font-size:${S}px">${t}</span>` : '');
 }
 const EXEC = 91*DAY, SCOUT = 76*DAY;
 function gate(endMs, top, h, red, showLabel, startMs){
@@ -216,18 +225,18 @@ h += `<div class="top">
 </div>`;
 
 h += `<div class="band">
-  <div style="width:34px;flex:0 0 34px"></div>
-  <div style="width:218px;flex:0 0 218px;padding-left:14px">Branch</div>
-  <div style="width:618px;flex:0 0 618px">Gate progress — scouting, then finishing work</div>
-  <div style="width:150px;flex:0 0 150px">S.O.S. Budget</div>
-  <div style="width:150px;flex:0 0 150px">S.O.S. Forcasted</div>
-  <div style="flex:1 1 auto;min-width:120px;text-align:right">Slip</div>
+  <div style="width:var(--w-num);flex:0 0 var(--w-num)"></div>
+  <div style="width:var(--w-branch);flex:0 0 var(--w-branch);padding-left:14px">Branch</div>
+  <div style="width:var(--w-gates);flex:0 0 var(--w-gates)">Gate progress — scouting, then finishing work</div>
+  <div style="width:var(--w-tgt);flex:0 0 var(--w-tgt)">S.O.S. Budget</div>
+  <div style="width:var(--w-fc);flex:0 0 var(--w-fc)">S.O.S. Forcasted</div>
+  <div style="flex:1 1 var(--w-slip);min-width:var(--w-slip);text-align:center">Slip</div>
 </div>`;
 
 h += `<div class="row" style="height:18px;border-bottom:1px solid var(--line);cursor:default">
-  <div class="c" style="width:34px;flex:0 0 34px;border-right:0"></div>
-  <div class="c" style="width:218px;flex:0 0 218px;border-right:0"></div>
-  <div class="c" style="width:618px;flex:0 0 618px;padding:0 10px;position:relative;border-right:0">${monthLabels}</div>
+  <div class="c" style="width:var(--w-num);flex:0 0 var(--w-num);border-right:0"></div>
+  <div class="c" style="width:var(--w-branch);flex:0 0 var(--w-branch);border-right:0"></div>
+  <div class="c" style="width:var(--w-gates);flex:0 0 var(--w-gates);padding:0 10px;position:relative;border-right:0">${monthLabels}</div>
 </div>`;
 
 h += `<div class="sect"><span>Retail shops</span><span class="v">${nShops}</span></div>`;
