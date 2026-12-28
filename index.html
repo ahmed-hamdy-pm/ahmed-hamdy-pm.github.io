@@ -129,7 +129,7 @@
   .await .i b{color:var(--ink);font-weight:600}
   .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
          color:var(--ink3);border:1px dashed #C4CAD0;padding:2px 6px;border-radius:2px;margin-left:8px}
-</style><script>window.DASHBOARD_BUILD=202612280950;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612281030;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -257,9 +257,15 @@ function hubGateX(endMs, top, mode, ink, endInk){
   const s0 = Math.max(G0, sS), e0 = Math.max(s0, eS);
   const cS = mode==='base' ? 'seg-scout-m' : (mode==='act' ? 'seg-act' : 'seg-scout');
   const cC = mode==='base' ? 'seg-cso-m' : (mode==='act' ? 'seg-act' : 'seg-cso');
+  /* hub fills follow the retail rows: white on the blue and the green, dark on the yellow,
+     dark on the muted baseline pair. The hub finishing stretch is only 45 days, so it takes
+     the short word when the full one will not fit. */
+  const sInk = mode==='base' ? ink : '#FFFFFF';
+  const fInk = mode==='base' ? ink : (mode==='act' ? ink : '#1A1A1A');
+  const finLbl = (XD(endMs) - XD(Math.min(e0, endMs))) >= tw('Finishing Work', 9.5) + 8 ? 'Finishing Work' : 'Finishing';
   let out = '';
-  if (e0 - s0 > 0.3) out += bar(XD(s0), XD(e0), cS, top, 'Scouting', '', ink, false, 9.5);
-  out += bar(XD(Math.min(e0, endMs)), XD(endMs), cC, top, 'Finishing Work', '', ink, true, 9.5);
+  if (e0 - s0 > 0.3) out += bar(XD(s0), XD(e0), cS, top, 'Scouting', '', sInk, false, 9.5);
+  out += bar(XD(Math.min(e0, endMs)), XD(endMs), cC, top, finLbl, '', fInk, true, 9.5);
   const x = XD(endMs) + 6;
   if (AXW + 10 - x >= tw('S.O.S')) out += `<span class="endlbl" style="left:${Math.round(x)}px;top:${top}px;color:${endInk}">S.O.S</span>`;
   return out;
