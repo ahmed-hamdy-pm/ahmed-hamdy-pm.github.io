@@ -129,7 +129,7 @@
   .legend .l1{background:#1D4ED8} .legend .l2{background:#F2B705} .legend .l4{background:#C62828}
   .legend .sep{color:#D3D8DD}
   .foot{height:34px}
-</style><script>window.DASHBOARD_BUILD=202612281420;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612281455;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -282,14 +282,14 @@ D.forEach((d, idx) => {
   if (d.hub && !hubBand){ hubBand = true; h += `<div class="sect hub"><span>Dark hubs</span><span class="v">${nHubs}</span></div>`; }
   const tgt = iso(d.tgtMs), now = iso(d.nowMs);
   const mv = d.state === 'Delayed' && tgt && now;
-  const top = mv ? 2 : 6;
+  const top = 20;
   const planEnd = mv ? tgt : (tgt || now);
   const planPx = XD(planEnd), fcPx = now ? XD(now) : null;
   const showPlan = !(mv && fcPx !== null && Math.abs(planPx - fcPx) < 8);
   const op = !!(d.state === 'Operating' && tgt && now && now < tgt);
   let inner = '';
-  let rowH = mv ? 54 : 34;
-  let axisH = mv ? 48 : 26;
+  let rowH = mv ? 72 : 52;
+  let axisH = mv ? 70 : 50;
   const hob = !!(d.hub && tgt && now && now < tgt);
   if (d.hub){
     if (hob){
@@ -299,10 +299,10 @@ D.forEach((d, idx) => {
       rowH = 72; axisH = 70;
     } else {
       const hEnd = now || tgt;
-      inner = hubGateX(hEnd, 6, 14, 'plan', '#1A1A1A', '#14161A');
+      inner = hubGateX(hEnd, 20, 14, 'plan', '#1A1A1A', '#14161A');
       if (hEnd - EXEC_H - SCOUT_H < G0){
-        inner += `<span class="endlbl" style="left:0px;top:24px;font-size:9px;color:#8A939C;font-weight:600">from ${fmtMs(hEnd - EXEC_H - SCOUT_H)}</span>`;
-        rowH = 46; axisH = 38;
+        inner += `<span class="endlbl" style="left:0px;top:37px;font-size:9px;color:#8A939C;font-weight:600">from ${fmtMs(hEnd - EXEC_H - SCOUT_H)}</span>`;
+        rowH = 52; axisH = 50;
       }
     }
   } else if (op){
@@ -319,9 +319,9 @@ D.forEach((d, idx) => {
   }
 
   const slipCls = d.weeks > 0 ? 'red' : 'ink';
-  const branchCell = (op || hob)
-    ? `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(d.name)}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span><span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span></div>`
-    : `<div class="c b-branch"><span class="nm">${esc(d.name)}</span>${mv?'<span class="fc">FORECAST</span>':''}</div>`;
+  /* one label per bar, on the bar's own line, matching tab 1 */
+  const lb = (top, txt, col) => `<span class="ab" style="top:${top}px;font-size:9px;font-weight:700;letter-spacing:.06em;color:${col}">${txt}</span>`;
+  const branchCell = `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(d.name)}</span>${lb(21,'BASELINE','#8A939C')}${(op || hob) ? lb(41,'ACTUAL','#1F7A3C') : (mv ? lb(41,'FORECAST','#C62828') : '')}</div>`;
   const rowNum = d.hub ? (idx - nShops + 1) : (idx + 1);
   h += `<div class="row" data-i="${idx}" style="height:${rowH}px">
     <div class="c b-num">${String(rowNum).padStart(2,'0')}</div>

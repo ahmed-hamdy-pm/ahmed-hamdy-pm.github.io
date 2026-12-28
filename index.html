@@ -138,7 +138,7 @@
   .await .i b{color:var(--ink);font-weight:600}
   .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
          color:var(--ink3);border:1px dashed #C4CAD0;padding:2px 6px;border-radius:2px;margin-left:8px}
-</style><script>window.DASHBOARD_BUILD=202612281420;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612281455;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -306,7 +306,7 @@ function gateCell(d){
     return `<div class="axis" style="height:70px">${monTicks}${inner}</div>`;
   }
   const mv = d.state === 'Delayed' && tgt && act;
-  const top = mv ? 2 : 6;
+  const top = 20;
   const planEnd = mv ? tgt : (tgt || act);
   const planPx = XD(planEnd), fcPx = act ? XD(act) : null;
   const showPlan = !(mv && fcPx !== null && Math.abs(planPx - fcPx) < 8);
@@ -315,7 +315,7 @@ function gateCell(d){
   // longer scouting bar ending late, not as the same bar shifted right.
   const baseStart = Math.max(G0, planEnd - EXEC - SCOUT);
   if (mv) inner += gate(act, top + 20, true, true, baseStart);
-  return `<div class="axis" style="height:${mv ? 48 : 26}px">${monTicks}${inner}</div>`;
+  return `<div class="axis" style="height:${mv ? 70 : 50}px">${monTicks}${inner}</div>`;
 }
 // Delayed branch still in Scouting: the panel shows the same span as its bar -
 // started on the baseline date, running to the forecast scouting end.
@@ -370,10 +370,11 @@ D.forEach((d, di)=>{
   const mv = d.state === 'Delayed';
   const opT = pd(d.target), opA = pd(d.actual);
   const op = !!(opT && opA && opA < opT);
-  const branchCell = op
-    ? `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(d.branch)}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span><span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span></div>`
-    : `<div class="c b-branch">${esc(d.branch)}${mv?'<span class="fc">FORECAST</span>':''}</div>`;
-  h += `<div class="row click${grp}" data-i="s${di}" style="height:${op ? 72 : (mv ? 54 : 34)}px">
+  /* one label per bar, on the bar's own line, the same way the opened branches read:
+     BASELINE against the plan bar, then ACTUAL or FORECAST against the second one */
+  const lb = (top, txt, col) => `<span class="ab" style="top:${top}px;font-size:9px;font-weight:700;letter-spacing:.06em;color:${col}">${txt}</span>`;
+  const branchCell = `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(d.branch)}</span>${lb(21,'BASELINE','#8A939C')}${op ? lb(41,'ACTUAL','#1F7A3C') : (mv ? lb(41,'FORECAST','#C62828') : '')}</div>`;
+  h += `<div class="row click${grp}" data-i="s${di}" style="height:${op || mv ? 72 : 52}px">
     <div class="c b-num">${String(di+1).padStart(2,'0')}</div>
     ${branchCell}
     <div class="c b-gates">${gateCell(d)}</div>
@@ -390,24 +391,22 @@ HUBS.slice().sort((a,b)=>(pd(a.target)||0)-(pd(b.target)||0)).forEach((hb, hi)=>
   const t = pd(hb.target), a = pd(hb.actual);
   const op = !!(t && a && a < t);
   const weeks = (t && a) ? Math.round((a - t)/WK) : 0;
-  let inner = '', rowH = 34, axisH = 26;
+  let inner = '', rowH = 52, axisH = 50;
   if (op){
     inner = hubGateX(t, 20, 'base', '#414B5C', '#414B5C');
     inner += hubGateX(a, 40, 'act', '#FFFFFF', '#14161A');
     if (a - EXEC_H - SCOUT_H < G0) inner += `<span class="endlbl" style="left:0px;top:57px;font-size:9px;color:#8A939C;font-weight:600">from ${fmtMs(a - EXEC_H - SCOUT_H)}</span>`;
     rowH = 72; axisH = 70;
   } else {
-    inner = hubGateX(t, 6, 'plan', '#1A1A1A', '#14161A');
+    inner = hubGateX(t, 20, 'plan', '#1A1A1A', '#14161A');
     if (t && t - EXEC_H - SCOUT_H < G0){
-      inner += `<span class="endlbl" style="left:0px;top:24px;font-size:9px;color:#8A939C;font-weight:600">from ${fmtMs(t - EXEC_H - SCOUT_H)}</span>`;
-      rowH = 46; axisH = 38;
+      inner += `<span class="endlbl" style="left:0px;top:37px;font-size:9px;color:#8A939C;font-weight:600">from ${fmtMs(t - EXEC_H - SCOUT_H)}</span>`;
+      rowH = 52; axisH = 50;
     }
   }
   const slipTxt = weeks > 0 ? '+' + weeks + 'w' : (weeks < 0 ? (-weeks) + 'w early' : '');
   const slipCls = weeks > 0 ? 'red' : (weeks < 0 ? 'ink' : 'quiet');
-  const branchCell = op
-    ? `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(hb.branch)}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span><span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span></div>`
-    : `<div class="c b-branch">${esc(hb.branch)}</div>`;
+  const branchCell = `<div class="c b-branch" style="position:relative"><span class="ab" style="top:3px;font-size:13.5px;font-weight:600">${esc(hb.branch)}</span><span class="ab" style="top:21px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#8A939C">BASELINE</span>${op ? `<span class="ab" style="top:41px;font-size:9px;font-weight:700;letter-spacing:.06em;color:#1F7A3C">ACTUAL</span>` : ''}</div>`;
   h += `<div class="row click" data-i="h${hi}" style="height:${rowH}px">
     <div class="c b-num">${String(hi+1).padStart(2,'0')}</div>
     ${branchCell}
