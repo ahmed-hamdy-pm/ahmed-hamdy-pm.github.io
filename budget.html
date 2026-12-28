@@ -44,7 +44,16 @@
   .band > div:last-child{border-right:0}
 
   /* pinned column header: stays put while the rows scroll under it */
-  .band{position:-webkit-sticky;position:sticky;top:0;z-index:60}
+  .band{position:-webkit-sticky;position:sticky;top:0;z-index:60}  /* the month strip is pinned under the column header and carries a real rule
+     at each month boundary, so a bar can be read against its month while scrolling */
+  .mrow{position:-webkit-sticky;position:sticky;top:32px;z-index:55;background:#fff}
+  @media print{.mrow{position:static}}
+  .mwrap{position:relative;height:100%}
+  .mc{position:absolute;top:0;bottom:0;border-left:1px solid #C7D0D7}
+  .mc:first-child{border-left:0}
+  .mc > span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+             font-size:9.5px;color:#6E7780;letter-spacing:.04em;font-weight:600;white-space:nowrap}
+
   @media print{.band{position:static}}
 
   .row{display:flex;align-items:stretch;border-bottom:1px solid var(--hair);width:100%;cursor:pointer}
@@ -120,7 +129,7 @@
   .legend .l1{background:#1D4ED8} .legend .l2{background:#F2B705} .legend .l4{background:#C62828}
   .legend .sep{color:#D3D8DD}
   .foot{height:34px}
-</style><script>window.DASHBOARD_BUILD=202612281145;</script></head>
+</style><script>window.DASHBOARD_BUILD=202612281420;</script></head>
 <body>
 
 <header><div class="wrap hdr">
@@ -172,7 +181,10 @@ const months = [];
 for (let y=2026, m=6; y<2027 || (y===2027 && m<=6); ){ months.push({y,m,ms:Date.UTC(y,m,1)}); m++; if(m>11){m=0;y++;} }
 const monTicks = months.map(o=>`<div class="mon" style="left:${XD(o.ms)}px"></div>`).join('') +
   `<div class="today" style="left:${XD(REPORT)}px"></div>`;
-const monthLabels = months.map(o=>`<span style="position:absolute;left:${XD(o.ms)+2}px;top:2px;font-size:9.5px;color:#8A939C;letter-spacing:.03em">${MON[o.m]} ${String(o.y).slice(2)}</span>`).join('');
+const monthCells = months.map((o,i)=>{
+  const s = XD(o.ms), e = (i+1 < months.length) ? XD(months[i+1].ms) : XD(G1);
+  return `<div class="mc" style="left:${s}px;width:${e-s}px"><span>${MON[o.m]} ${String(o.y).slice(2)}</span></div>`;
+}).join('');
 
 const meas = document.createElement('canvas').getContext('2d');
 function tw(t, fs){ meas.font = '700 ' + (fs||10) + 'px Carlito, "Liberation Sans", Arial, sans-serif'; return meas.measureText(t).width; }
@@ -254,14 +266,14 @@ h += `<div class="band">
   <div style="width:var(--w-branch);flex:0 0 var(--w-branch);padding-left:14px">Branch</div>
   <div style="width:var(--w-gates);flex:0 0 var(--w-gates)">Gate progress — scouting, then finishing work</div>
   <div style="width:var(--w-tgt);flex:0 0 var(--w-tgt)">S.O.S. Budget</div>
-  <div style="width:var(--w-fc);flex:0 0 var(--w-fc)">S.O.S. Forcasted</div>
+  <div style="width:var(--w-fc);flex:0 0 var(--w-fc)">S.O.S. Forecasted</div>
   <div style="flex:1 1 var(--w-slip);min-width:var(--w-slip);text-align:center">Slip</div>
 </div>`;
 
-h += `<div class="row" style="height:18px;border-bottom:1px solid var(--line);cursor:default">
+h += `<div class="row mrow" style="height:18px;border-bottom:1px solid var(--line);cursor:default">
   <div class="c" style="width:var(--w-num);flex:0 0 var(--w-num);border-right:0"></div>
   <div class="c" style="width:var(--w-branch);flex:0 0 var(--w-branch);border-right:0"></div>
-  <div class="c" style="width:var(--w-gates);flex:0 0 var(--w-gates);padding:0 10px;position:relative;border-right:0">${monthLabels}</div>
+  <div class="c" style="width:var(--w-gates);flex:0 0 var(--w-gates);padding:0 10px;position:relative;border-right:0"><div class="mwrap" style="width:${AXW}px">${monthCells}</div></div>
 </div>`;
 
 h += `<div class="sect"><span>Retail shops</span><span class="v">${nShops}</span></div>`;
