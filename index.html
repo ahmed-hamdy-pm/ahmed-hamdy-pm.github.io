@@ -139,7 +139,8 @@
   .await .i b{color:var(--ink);font-weight:600}
   .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
          color:var(--ink3);border:1px dashed #C4CAD0;padding:2px 6px;border-radius:2px;margin-left:8px}
-</style><script>window.DASHBOARD_BUILD=202612281530;</script><style id="phone-css">
+</style><script>window.DASHBOARD_BUILD=202612281650;</script>
+<style id="phone-css">
 /* phone only: 899px and below. Nothing above this line changes on a desktop. */
 @media (max-width:899px){
   html{-webkit-text-size-adjust:100%}
@@ -155,6 +156,8 @@
   /* a swipe settles on a column boundary, so a date is never half under the frozen column */
   html.has-table{scroll-snap-type:x mandatory;scroll-padding-left:var(--freeze-w,190px)}
   .b-gates,.b-tgt,.b-fc,.b-d,.b-slip,.b-state{scroll-snap-align:start}
+  /* zoomed in: snapping off, so a pinch-pan stays exactly where his finger leaves it */
+  html.has-table.zoomed{scroll-snap-type:none}
   /* the last column is as wide as the screen left of the frozen edge, so the
      far-right stop lands on a column boundary too and nothing is half-cut */
   .row[data-i] > .b-state:last-child,
@@ -539,13 +542,23 @@ if (asofEl) asofEl.textContent = (() => { const d = new Date(REPORT); return Str
     timer = setTimeout(dropHint, 6000);
     window.addEventListener('scroll', onScroll, {passive:true});
   }
+  var zoomedOnce = false;
+  function syncSnap(){
+    if (!window.visualViewport) return;
+    if (window.visualViewport.scale > 1.01) zoomedOnce = true;
+    document.documentElement.classList.toggle('zoomed', zoomedOnce);
+  }
   function sync(){
-    if (mq.matches){ setBand(); buildHint(); }
+    if (mq.matches){ setBand(); buildHint(); syncSnap(); }
     else { dropHint(); document.documentElement.style.removeProperty('--band-h'); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
   if (mq.addEventListener) mq.addEventListener('change', sync);
   window.addEventListener('resize', function(){ if (mq.matches) setBand(); });
+  if (window.visualViewport){
+    window.visualViewport.addEventListener('resize', syncSnap);
+    window.visualViewport.addEventListener('scroll', syncSnap);
+  }
   window.addEventListener('load', function(){ if (mq.matches) setBand(); });
   setTimeout(function(){ if (mq.matches) setBand(); }, 900);
 })();
